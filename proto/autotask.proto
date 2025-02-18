@@ -4,7 +4,10 @@ package service;
 
 import "google/protobuf/timestamp.proto";
 
+// Go package, for the API server
 option go_package = "/go_pb";
+
+// TODO: JS package, for the web client
 
 service TaskService {
     rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
