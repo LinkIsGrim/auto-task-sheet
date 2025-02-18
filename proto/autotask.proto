@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package service;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "/go_pb";
+
+service TaskService {
+    rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
+    rpc DeleteTask(DeleteTaskRequest) returns (DeleteTaskResponse);
+    rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
+    rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+    rpc UpdateTask(UpdateTaskRequest) returns (UpdateTaskResponse);
+}
+
+enum Team {
+    TRO=0;
+    TNT=1;
+    TRIO=2;
+    MDG=3;
+}
+
+message TaskData {
+    string uuid = 1;
+    string title = 2;
+    uint32 number = 3;
+    uint8 batch = 4;
+    uint32 max_points = 5;
+    optional string sector = 6;
+    map<Team, uint32> scoring = 7;
+    optional bytes raw_file_content = 8;
+    optional google.protobuf.Timestamp time_created = 9;
+    optional google.protobuf.Timestamp time_delivery_start = 10;
+    optional google.protobuf.Timestamp time_delivery_end = 11;
+    optional string info = 12;
+}
+
+message CreateTaskRequest {
+    TaskData task = 1;
+}
+
+message CreateTaskResponse {
+    TaskData task = 1;
+}
+
+message UpdateTaskRequest {
+    string uuid = 1;
+    TaskData task = 2;
+}
+
+message UpdateTaskResponse {
+    TaskData task = 1;
+}
+
+message GetTaskRequest {
+    string uuid = 1;
+}
+
+message GetTaskResponse {
+    string uuid = 1;
+    TaskData task = 2;
+}
+
+message ListTasksRequest {
+    optional string with_title_regex = 1;
+    repeated uint32 with_number_from_to = 2;
+    optional string with_sector_regex = 3;
+    repeated with_batch_from_to = 4;
+    optional bool has_file = 6;
+    optional google.protobuf.Timestamp since_time = 7;
+    optional google.protobuf.Timestamp until_time = 8;
+}
+
+message ListTasksResponse {
+    repeated TaskData tasks = 1;
+}
+
+message DeleteTaskRequest {
+    string uuid = 1;
+}
+
+message DeleteTaskResponse {
+    TaskData task = 1;
+}
