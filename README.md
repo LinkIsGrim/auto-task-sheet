@@ -10,7 +10,7 @@ Need to figure out how to print the tasks to PDF. This will be a bitch and a hal
 
 Archives of the website are available in the Wayback Machine. Sample task data containing most cases we'll need to handle are in [sample_data](./sample_data).
 
-An archive of a task posting can be found [here](http://web.archive.org/web/20230929023751/http://equipeblackout.com/?q=tarefas&g=31d6c2b0ccd3fa86f23d92dd6f2a846b).
+An archive of a task posting can be found [here](http://web.archive.org/web/20230929023751/http://equipeblackout.com/?q=tarefas&g=31d6c2b0ccd3fa86f23d92dd6f2a846b), another one (with multiple tasks posted at the bottom) [here](http://web.archive.org/web/20240712200347/http://equipeblackout.com/?q=tarefas&g=37357d1de48b94eb212bd0aaf703e001).
 
 # API Server
 CRUD for tasks on the database and time-keeping.
