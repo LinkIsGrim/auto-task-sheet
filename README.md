@@ -25,12 +25,16 @@ Web interface replicating [this spreadsheet](https://docs.google.com/spreadsheet
 
 # Constraints
 - All database interactions MUST go through the API server.
+- Changes should NOT be made live through the web interface. An apply/save button should be clicked before any RPC is made.
 - Tasks should be tracked by UUID on the backend, not their number. This prevents accidental overwrites from state loss or doubled posting of tasks outside of our control. As a bonus, we'll get to keep any fuckups Blackout made automatically.
 - Website MUST be capable of live updates without refreshing.
 - Website MUST display live time.
-- Time displayed by the website should be provided by the API server.
+- Time displayed by the website MUST be provided by the API server.
 - API server should use a Brazilian NTP server for time tracking.
+- All times should be UTC and converted locally to browser time. Using Unix times accomplishes this cleanly.
 
 # Nice to have
 - Containerized deployment for each component.
+- Shadow table with Change Data Capture (might need to use MSSQL?).
 - Single docker-compose file for deploying everything at once.
+- Deleting tasks should require textbox confirmation by typing the task number and clicking delete (similar to what GitHub does for deleting a repository).
