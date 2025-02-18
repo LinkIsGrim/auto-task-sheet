@@ -12,6 +12,11 @@ Archives of the website are available in the Wayback Machine. Sample task data c
 
 An archive of a task posting can be found [here](http://web.archive.org/web/20230929023751/http://equipeblackout.com/?q=tarefas&g=31d6c2b0ccd3fa86f23d92dd6f2a846b), another one (with multiple tasks posted at the bottom) [here](http://web.archive.org/web/20240712200347/http://equipeblackout.com/?q=tarefas&g=37357d1de48b94eb212bd0aaf703e001).
 
+More valid archives:
+- http://web.archive.org/web/20240915204522/http://equipeblackout.com/?q=tarefas&g=52bc491222fa86cf3ddefa875782df21
+- http://web.archive.org/web/20240712200347/http://equipeblackout.com/?q=tarefas&g=37357d1de48b94eb212bd0aaf703e001
+- http://web.archive.org/web/20240915192653/http://equipeblackout.com/?q=tarefas&g=0f9546e9f17323633d47798635aceb88
+
 # API Server
 CRUD for tasks on the database and time-keeping.
 
