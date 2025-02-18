@@ -38,3 +38,6 @@ Web interface replicating [this spreadsheet](https://docs.google.com/spreadsheet
 - Shadow table with Change Data Capture (might need to use MSSQL?).
 - Single docker-compose file for deploying everything at once.
 - Deleting tasks should require textbox confirmation by typing the task number and clicking delete (similar to what GitHub does for deleting a repository).
+
+# MVP
+- A functional, not pretty, web interface capable of creating and listing tasks by interacting with the API server. No live refresh is needed at this stage.
