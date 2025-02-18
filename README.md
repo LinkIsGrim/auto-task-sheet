@@ -1,5 +1,7 @@
 # Sniffer
-Repeatedly check [Blackout's website](https://equipeblackout.com/?q=selgin) for new tasks, read the data and POST to the API server. Probably going to be a mess of hacked together bash & python scripts with a Go gRPC client.
+Repeatedly check [Blackout's website](https://equipeblackout.com/?q=selgin) for new tasks, read the data and POST to the API server. 
+
+Probably going to be a mess of hacked together bash & python scripts with a Go gRPC client.
 Will absolutely need to use OCR to extract the data.
 
 Archives of the website are available in the Wayback Machine. Sample task data containing most cases we'll need to handle are in [sample_data](./sample_data).
@@ -17,3 +19,7 @@ Web interface replicating [this spreadsheet](https://docs.google.com/spreadsheet
 - Website MUST display live time.
 - Time displayed by the website should be provided by the API server.
 - API server should use a Brazilian NTP server for time tracking.
+
+# Nice to have
+- Containerized deployment for each component.
+- Single docker-compose file for deploying everything at once.
