@@ -4,7 +4,13 @@ Repeatedly check [Blackout's website](https://equipeblackout.com/?q=selgin) for 
 Probably going to be a mess of hacked together bash & python scripts with a Go gRPC client.
 Will absolutely need to use OCR to extract the data.
 
+Probably https://github.com/tesseract-ocr/tesseract and https://github.com/otiai10/gosseract for OCR, bash/python for getting the tasks from the website.
+
+Need to figure out how to print the tasks to PDF. This will be a bitch and a half and an RPA agent would probably be best (Meta pls sponsor). Though maybe some there's some magic possible.
+
 Archives of the website are available in the Wayback Machine. Sample task data containing most cases we'll need to handle are in [sample_data](./sample_data).
+
+An archive of a task posting can be found [here](http://web.archive.org/web/20230929023751/http://equipeblackout.com/?q=tarefas&g=31d6c2b0ccd3fa86f23d92dd6f2a846b).
 
 # API Server
 CRUD for tasks on the database and time-keeping.
