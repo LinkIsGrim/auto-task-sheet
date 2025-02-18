@@ -3,6 +3,7 @@ syntax = "proto3";
 package service;
 
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
 
 // Go package, for the API server
 option go_package = "/go_pb";
@@ -15,6 +16,26 @@ service TaskService {
     rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
     rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
     rpc UpdateTask(UpdateTaskRequest) returns (UpdateTaskResponse);
+}
+
+service BatchService {
+    rpc CreateBatch(CreateBatchRequest) returns (CreateBatchResponse);
+    rpc GetBatch(GetBatchRequest) returns (GetBatchResponse);
+    rpc ListBatches(ListBachesRequest) returns (ListBatchesResponse);
+    rpc UpdateBatch(UpdateBatchRequest) returns (UpdateBatchResponse);
+    rpc DeleteBatch(DeleteBatchRequest) returns (DeleteBatchResponse);
+    rpc ReportBatch(ReportBatchRequest) returns (ReportBatchResponse);
+}
+
+message BatchData {
+    uint8 id = 1;
+    repeated string tasks = 2;
+    optional google.protobuf.Duration window = 3;
+    optional google.protobuf.Timestamp time_delivery_start = 4;
+}
+
+service TimeService {
+    rpc GetTime(GetRequestTime) returns (GetTimeResponse);
 }
 
 enum Team {
@@ -36,7 +57,7 @@ message TaskData {
     optional google.protobuf.Timestamp time_created = 9;
     optional google.protobuf.Timestamp time_delivery_start = 10;
     optional google.protobuf.Timestamp time_delivery_end = 11;
-    optional string info = 12;
+    map <string, string> info = 12; // info is a key:value pair of additional properties
 }
 
 message CreateTaskRequest {
