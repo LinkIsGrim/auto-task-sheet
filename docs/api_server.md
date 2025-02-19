@@ -11,8 +11,6 @@
 ## Environment
 | Variable    | Type    | Description |
 | ----------- | ------- | ----------- |
-| DB_HOSTNAME | String  | Database hostname |
-| DB_PORT     | Integer | Database port     |
 | GRPC_PORT   | Integer | Listen port       |
 
 ## Volumes

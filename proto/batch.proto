@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package batch;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+
+// Go package, for the API server
+option go_package = "/go_pb";
+
+// TODO: JS package, for the web client
+
+service BatchService {
+    rpc CreateBatch(CreateBatchRequest) returns (CreateBatchResponse);
+    rpc GetBatch(GetBatchRequest) returns (GetBatchResponse);
+    rpc ListBatches(ListBachesRequest) returns (ListBatchesResponse);
+    rpc UpdateBatch(UpdateBatchRequest) returns (UpdateBatchResponse);
+    rpc DeleteBatch(DeleteBatchRequest) returns (DeleteBatchResponse);
+    rpc ReportBatch(ReportBatchRequest) returns (ReportBatchResponse);
+}
+
+message BatchData {
+    uint32 id = 1;
+    repeated string tasks = 2;
+    optional google.protobuf.Duration window = 3;
+    optional google.protobuf.Timestamp time_delivery_start = 4;
+}
+
+message CreateBatchRequest {
+    BatchData data = 1;
+}
+
+message CreateBatchResponse {
+    BatchData data = 1;
+}
+
+message GetBatchRequest {
+    uint32 id = 1;
+}
+
+message GetBatchResponse {
+    BatchData data = 1;
+}
+
+message DeleteBatchRequest {
+    uint32 id = 1;
+}
+
+message DeleteBatchResponse {
+    BatchData data = 1;
+}
+
+message UpdateBatchRequest {
+    uint32 id = 1;
+    BatchData data = 2;
+}
+
+message UpdateBatchResponse {
+    BatchData data = 1;
+}
+
+message ListBachesRequest {
+    optional bool has_open_tasks = 1;
+    optional bool has_closed_tasks = 2;
+}
+
+message ListBatchesResponse {
+    repeated BatchData batches = 1;
+}
+
+message ReportBatchRequest {
+    uint32 id = 1;
+}
+
+message ReportBatchResponse {
+    BatchData data = 1;
+}

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package time;
+
+import "google/protobuf/timestamp.proto";
+
+// Go package, for the API server
+option go_package = "/go_pb";
+
+// TODO: JS package, for the web client
+
+service TimeService {
+    rpc GetTime(GetTimeRequest) returns (GetTimeResponse);
+}
+
+message GetTimeRequest {
+    google.protobuf.Timestamp client_request_time = 1;
+}
+
+message GetTimeResponse {
+    google.protobuf.Timestamp client_set_time = 1;
+}
