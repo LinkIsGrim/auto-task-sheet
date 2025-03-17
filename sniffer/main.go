@@ -8,8 +8,10 @@ import (
 // TODO: sector filters
 // TODO: re-evaluate if parsing is within sniffer scope
 
+const UseMock = false
+
 func main() {
-	tasks, err := blackout.Gincana.GetTasks(false, blackout.FromSector(blackout.FilterAll))
+	tasks, err := blackout.Gincana.GetTasks(UseMock, blackout.FromSector(blackout.FilterAll))
 	if err != nil {
 		fmt.Println("Error:", err)
 		return
