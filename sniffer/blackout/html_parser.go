@@ -7,6 +7,8 @@ import (
 	"golang.org/x/net/html"
 )
 
+// Grok 3 one-shot this, programming is dead.
+
 func parseTaskTable(htmlContent string) ([]sniffer.Task, error) {
 	doc, err := html.Parse(strings.NewReader(htmlContent))
 	if err != nil {

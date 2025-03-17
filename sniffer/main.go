@@ -5,6 +5,9 @@ import (
 	"fmt"
 )
 
+// TODO: sector filters
+// TODO: re-evaluate if parsing is within sniffer scope
+
 func main() {
 	tasks, err := blackout.Gincana.GetTasks(true)
 	if err != nil {
