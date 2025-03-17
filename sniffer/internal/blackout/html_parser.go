@@ -1,7 +1,7 @@
 package blackout
 
 import (
-	"auto-task-sheet-sniffer/sniffer"
+	"auto-task-sheet-sniffer/pkg/sniffer"
 	"strings"
 
 	"golang.org/x/net/html"

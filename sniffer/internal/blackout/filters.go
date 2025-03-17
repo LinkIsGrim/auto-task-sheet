@@ -1,6 +1,6 @@
 package blackout
 
-import "auto-task-sheet-sniffer/sniffer"
+import "auto-task-sheet-sniffer/pkg/sniffer"
 
 type FiltroSetor struct {
 	endpoint    string

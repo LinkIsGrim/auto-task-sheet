@@ -1,7 +1,7 @@
 package main
 
 import (
-	"auto-task-sheet-sniffer/blackout"
+	"auto-task-sheet-sniffer/internal/blackout"
 	"fmt"
 	"time"
 )
@@ -10,7 +10,7 @@ import (
 // TODO: re-evaluate if parsing is within sniffer scope
 
 const UseMock = true
-const ScanPeriod = 60 * time.Second
+const ScanPeriod = 5 * time.Second
 
 func main() {
 	c := time.Tick(ScanPeriod)
