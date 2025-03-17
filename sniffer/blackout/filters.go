@@ -21,11 +21,7 @@ var (
 	FilterAlt      = FiltroSetor{endpoint: "7c5457dac4ef829a56fcb1280cee2948", displayName: "Surpresa"}
 )
 
-var Filters = []FiltroSetor{
-	{endpoint: "todos", displayName: ""},
-}
-
-func FromSector(f FiltroSetor) func(g *sniffer.GetTasksEndpoint) {
+func FromCategory(f FiltroSetor) func(g *sniffer.GetTasksEndpoint) {
 	return func(g *sniffer.GetTasksEndpoint) {
 		g.SetFormDataKey("task", f.endpoint)
 	}

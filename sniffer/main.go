@@ -11,7 +11,7 @@ import (
 const UseMock = false
 
 func main() {
-	tasks, err := blackout.Gincana.GetTasks(UseMock, blackout.FromSector(blackout.FilterAll))
+	tasks, err := blackout.Gincana.GetTasks(UseMock, blackout.FromCategory(blackout.FilterAll))
 	if err != nil {
 		fmt.Println("Error:", err)
 		return

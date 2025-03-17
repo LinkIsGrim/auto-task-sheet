@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"os"
 	"strings"
+
+	"golang.org/x/net/html/charset"
 )
 
 type Gincana struct {
@@ -50,8 +52,14 @@ func (g *GetTasksEndpoint) getBodyFromURL() ([]byte, error) {
 	}
 	defer resp.Body.Close()
 
+	// Detect and convert encoding to UTF-8
+	reader, err := charset.NewReader(resp.Body, resp.Header.Get("Content-Type"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create charset reader: %w", err)
+	}
+
 	// Read the response
-	body, err := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(reader)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response: %w", err)
 	}
