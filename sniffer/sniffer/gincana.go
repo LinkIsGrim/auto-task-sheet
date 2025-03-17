@@ -59,11 +59,15 @@ func (g *GetTasksEndpoint) getBodyFromURL() ([]byte, error) {
 	return body, nil
 }
 
-func (g *GetTasksEndpoint) GetTasks(fromMock bool) ([]Task, error) {
+func (g *GetTasksEndpoint) GetTasks(fromMock bool, filters ...func(*GetTasksEndpoint)) ([]Task, error) {
 	var (
 		responseBody []byte
 		err          error
 	)
+
+	for _, filter := range filters {
+		filter(g)
+	}
 
 	if fromMock {
 		responseBody, err = os.ReadFile(g.MockFilePath)

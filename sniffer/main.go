@@ -9,7 +9,7 @@ import (
 // TODO: re-evaluate if parsing is within sniffer scope
 
 func main() {
-	tasks, err := blackout.Gincana.GetTasks(true)
+	tasks, err := blackout.Gincana.GetTasks(false, blackout.FromSector(blackout.FilterAll))
 	if err != nil {
 		fmt.Println("Error:", err)
 		return
