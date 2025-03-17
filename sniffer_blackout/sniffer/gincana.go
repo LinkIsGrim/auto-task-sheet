@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 )
 
@@ -13,17 +14,19 @@ type Gincana struct {
 }
 
 type GetTasksEndpoint struct {
-	Url         string
-	Method      string
-	FormData    map[string]string
-	ContentType string
+	Url          string
+	Method       string
+	FormData     map[string]string
+	ContentType  string
+	FilterFunc   func(htmlContent string) ([]Task, error)
+	MockFilePath string
 }
 
 func (g *GetTasksEndpoint) SetFormDataKey(k, v string) {
 	g.FormData[k] = v
 }
 
-func (g *GetTasksEndpoint) GetTasks(filterFunc func([]byte) []Task) ([]Task, error) {
+func (g *GetTasksEndpoint) getBodyFromURL() ([]byte, error) {
 	// Prepare form data
 	formData := url.Values{}
 	for key, value := range g.FormData {
@@ -53,7 +56,31 @@ func (g *GetTasksEndpoint) GetTasks(filterFunc func([]byte) []Task) ([]Task, err
 		return nil, fmt.Errorf("failed to read response: %w", err)
 	}
 
-	return filterFunc(body), nil
+	return body, nil
+}
+
+func (g *GetTasksEndpoint) GetTasks(fromMock bool) ([]Task, error) {
+	var (
+		responseBody []byte
+		err          error
+	)
+
+	if fromMock {
+		responseBody, err = os.ReadFile(g.MockFilePath)
+	} else {
+		responseBody, err = g.getBodyFromURL()
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to read response body, mocked: %v: %w", fromMock, err)
+	}
+
+	tasks, err := g.FilterFunc(string(responseBody))
+	if err != nil {
+		return nil, fmt.Errorf("failed to filter: %w", err)
+	}
+
+	return tasks, nil
 }
 
 type Task struct {
@@ -62,8 +89,9 @@ type Task struct {
 	Title    string
 	Category string
 	Time     string
+	Date     string
 }
 
 func (t Task) String() string {
-	return fmt.Sprintf("Tarefa %s - %s\nLink: %s\nPostada %s", t.Number, t.Title, t.Link, t.Time)
+	return fmt.Sprintf("Tarefa %s - %s\nLink: %s\nPostada %s às %s", t.Number, t.Title, t.Link, t.Date, t.Time)
 }
