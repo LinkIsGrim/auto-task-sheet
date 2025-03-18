@@ -7,9 +7,6 @@ WORKDIR /app
 # Copy go.mod and go.sum first to leverage caching for dependency download
 COPY go.mod go.sum ./
 
-# Download dependencies and vendor them inside the container
-RUN go mod download && go mod vendor
-
 COPY vendor/ ./vendor/
 COPY pkg/ ./pkg/
 COPY internal/ ./internal/
@@ -31,9 +28,6 @@ WORKDIR /app
 # Copy the binary from the builder stage
 COPY --chown=1000:1000 --from=builder /app/sniffer /app/sniffer
 COPY --chown=1000:1000 --from=builder /app/testdata/ /app/testdata/
-
-# Set executable permissions for the binary
-RUN chmod +x /app/sniffer
 
 # Run the binary
 CMD ["/app/sniffer"]
