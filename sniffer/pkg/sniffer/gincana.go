@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"golang.org/x/net/html/charset"
@@ -97,35 +96,46 @@ func (g *GetTasksEndpoint) GetTasks(fromMock bool, filters ...func(*GetTasksEndp
 }
 
 type Task struct {
-	UUID     string
-	Link     string
-	Number   string
-	Title    string
-	Category string
-	PostTime string
-	PostDate string
+	UUID         string
+	Link         string
+	Number       string
+	Title        string
+	Category     string
+	PostTime     string
+	PostDate     string
+	ScoringInfo  string
+	DeliveryInfo string
+	Data         string
 }
 
 func (t Task) String() string {
-	return fmt.Sprintf("Tarefa %s - %s\nLink: %s\nPostada %s às %s", t.Number, t.Title, t.Link, t.PostDate, t.PostTime)
-}
-
-func (t *Task) GetData(withFunc func(*Task) (any, error)) (any, error) {
-	return withFunc(t)
-}
-
-func (t *Task) GetPDFBytes(withFunc func(*Task) ([]byte, error)) ([]byte, error) {
-	return withFunc(t)
-}
-
-func (t *Task) SavePDF(pdfBytes []byte) error {
-	filename := "tasks/" + t.UUID + ".pdf"
-	err := os.MkdirAll(filepath.Dir(filename), os.ModePerm)
-	if err != nil {
-		return err
+	var output string
+	if t.Number != "" {
+		output += "Tarefa " + t.Number + "\n"
+	}
+	if t.Title != "" {
+		output += "Título: " + t.Title + "\n"
+	}
+	if t.Link != "" {
+		output += "Link: " + t.Link + "\n"
+	}
+	if t.PostDate != "" && t.PostTime != "" {
+		output += "Postada: " + t.PostDate + " às " + t.PostTime + "\n"
+	}
+	if t.ScoringInfo != "" {
+		output += "Pontuação: " + t.ScoringInfo + "\n"
+	}
+	if t.DeliveryInfo != "" {
+		output += "Entrega: " + t.DeliveryInfo + "\n"
 	}
 
-	err = os.WriteFile(filename, pdfBytes, os.ModePerm)
+	return output
+}
 
-	return err
+func (t *Task) ParseInfo(withFunc func(*Task) error) error {
+	return withFunc(t)
+}
+
+func (t *Task) Save(withFunc func(*Task) error) error {
+	return withFunc(t)
 }
