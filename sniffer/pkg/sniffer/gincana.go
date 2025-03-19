@@ -13,6 +13,7 @@ import (
 
 type Gincana struct {
 	GetTasksEndpoint
+	HTMLParser func(*Task, string) error
 }
 
 type GetTasksEndpoint struct {
@@ -69,33 +70,36 @@ func (g *GetTasksEndpoint) getBodyFromURL() ([]byte, error) {
 
 func (g *GetTasksEndpoint) GetTasks(fromMock bool, filters ...func(*GetTasksEndpoint)) ([]Task, error) {
 	var (
+		tasks        []Task
 		responseBody []byte
 		err          error
 	)
 
 	for _, filter := range filters {
 		filter(g)
-	}
 
-	if fromMock {
-		responseBody, err = os.ReadFile(g.MockFilePath)
-	} else {
-		responseBody, err = g.getBodyFromURL()
-	}
+		if fromMock {
+			responseBody, err = os.ReadFile(g.MockFilePath)
+		} else {
+			responseBody, err = g.getBodyFromURL()
+		}
 
-	if err != nil {
-		return nil, fmt.Errorf("failed to read response body, mocked: %v: %w", fromMock, err)
-	}
+		if err != nil {
+			return nil, fmt.Errorf("failed to read response body, mocked: %v: %w", fromMock, err)
+		}
 
-	tasks, err := g.FilterFunc(string(responseBody))
-	if err != nil {
-		return nil, fmt.Errorf("failed to filter: %w", err)
+		foundTasks, err := g.FilterFunc(string(responseBody))
+		if err != nil {
+			return nil, fmt.Errorf("failed to filter: %w", err)
+		}
+
+		tasks = append(tasks, foundTasks...)
 	}
 
 	return tasks, nil
 }
 
-type Task struct {
+type Task struct { // TODO: move to protobuf definition
 	UUID         string
 	Link         string
 	Number       string
@@ -106,12 +110,16 @@ type Task struct {
 	ScoringInfo  string
 	DeliveryInfo string
 	Data         string
+	Filepath     string
 }
 
 func (t Task) String() string {
 	var output string
 	if t.Number != "" {
 		output += "Tarefa " + t.Number + "\n"
+	}
+	if t.Category != "" {
+		output += "Setor: " + t.Category + "\n"
 	}
 	if t.Title != "" {
 		output += "Título: " + t.Title + "\n"
@@ -130,12 +138,4 @@ func (t Task) String() string {
 	}
 
 	return output
-}
-
-func (t *Task) ParseInfo(withFunc func(*Task) error) error {
-	return withFunc(t)
-}
-
-func (t *Task) Save(withFunc func(*Task) error) error {
-	return withFunc(t)
 }
