@@ -61,14 +61,15 @@ func parseTaskTable(htmlContent string) ([]sniffer.Task, error) {
 										if attr.Key == "href" {
 											taskID := idMatcher.FindAllStringSubmatch(attr.Val, -1)[0][1]
 											currentTask.Link = viewTaskEndpoint + taskID
+											currentTask.UUID = taskID
 										}
 									}
 								}
 							}
 						case 4: // Data
-							currentTask.Date = strings.TrimSpace(getText(n))
+							currentTask.PostDate = strings.TrimSpace(getText(n))
 						case 5: // Horário
-							currentTask.Time = strings.TrimSpace(getText(n))
+							currentTask.PostTime = strings.TrimSpace(getText(n))
 						}
 					}
 				}

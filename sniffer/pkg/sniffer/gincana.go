@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"golang.org/x/net/html/charset"
@@ -96,14 +97,35 @@ func (g *GetTasksEndpoint) GetTasks(fromMock bool, filters ...func(*GetTasksEndp
 }
 
 type Task struct {
+	UUID     string
 	Link     string
 	Number   string
 	Title    string
 	Category string
-	Time     string
-	Date     string
+	PostTime string
+	PostDate string
 }
 
 func (t Task) String() string {
-	return fmt.Sprintf("Tarefa %s - %s\nLink: %s\nPostada %s às %s", t.Number, t.Title, t.Link, t.Date, t.Time)
+	return fmt.Sprintf("Tarefa %s - %s\nLink: %s\nPostada %s às %s", t.Number, t.Title, t.Link, t.PostDate, t.PostTime)
+}
+
+func (t *Task) GetData(withFunc func(*Task) (any, error)) (any, error) {
+	return withFunc(t)
+}
+
+func (t *Task) GetPDFBytes(withFunc func(*Task) ([]byte, error)) ([]byte, error) {
+	return withFunc(t)
+}
+
+func (t *Task) SavePDF(pdfBytes []byte) error {
+	filename := "tasks/" + t.UUID + ".pdf"
+	err := os.MkdirAll(filepath.Dir(filename), os.ModePerm)
+	if err != nil {
+		return err
+	}
+
+	err = os.WriteFile(filename, pdfBytes, os.ModePerm)
+
+	return err
 }
