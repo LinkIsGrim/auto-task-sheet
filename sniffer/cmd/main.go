@@ -69,7 +69,7 @@ func main() {
 
 	for task := range chanTaskData {
 		task.ParseInfo(blackout.FromHTML(task.Data))
-		fmt.Printf("%s", task)
+		fmt.Println(task)
 		beeep.Alert(
 			fmt.Sprintf("Nova Tarefa - %s", task.Number),
 			task.String(),
