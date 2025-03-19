@@ -14,6 +14,19 @@ import (
 type Gincana struct {
 	GetTasksEndpoint
 	HTMLParser func(*Task, string) error
+	Sniffers   []*Sniffer
+}
+
+func (g *Gincana) Scan() {
+	if len(g.Sniffers) == 0 {
+		return
+	}
+
+	for _, s := range g.Sniffers[:len(g.Sniffers)-2] { // evil hack for blocking on the last scan
+		s.Run()
+	}
+
+	g.Sniffers[len(g.Sniffers)-1].Run()
 }
 
 type GetTasksEndpoint struct {
