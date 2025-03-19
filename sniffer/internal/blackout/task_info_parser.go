@@ -20,8 +20,8 @@ func (t *taskInfoParser) traverse(n *html.Node) {
 		switch n.Data {
 		case "tr":
 			t.rowIndex++
-			// Skip row 1 (instructions)
 
+			// Skip row 1 (instructions)
 			if t.rowIndex == 1 {
 				return
 			}
