@@ -1,0 +1,10 @@
+version: v1
+plugins:
+  - name: go # plugin name
+    out: pb # directory where the '.go' archives will be saved
+    opt:
+      - paths=source_relative # manage it to not create the "proto" directory, just the 'pb > [archive].go'
+  - name: go-grpc
+    out: pb
+    opt:
+      - paths=source_relative
