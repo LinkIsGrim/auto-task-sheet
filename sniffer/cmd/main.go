@@ -6,18 +6,32 @@ import (
 	"time"
 )
 
-// TODO: sector filters
+// TODO: finish sector filters
+
+const (
+	PollingTime = 5 * time.Second
+	UseMockList = false
+)
 
 func main() {
 	snifferArtTasks := sniffer.NewSniffer(
 		blackout.Gincana,
-		5*time.Second,
-		false,
+		PollingTime,
+		UseMockList,
 		"Artística",
 		blackout.FromCategory(blackout.FilterArt),
 		blackout.FromCategory(blackout.FilterMedia),
 		blackout.FromCategory(blackout.FilterBuilding),
 	)
 
-	snifferArtTasks.Run()
+	snifferLogicTasks := sniffer.NewSniffer(
+		blackout.Gincana,
+		PollingTime,
+		UseMockList,
+		"Charadas",
+		blackout.FromCategory(blackout.FilterLogic),
+	)
+
+	go snifferArtTasks.Run()
+	snifferLogicTasks.Run()
 }
