@@ -1,6 +1,7 @@
 package sniffer
 
 import (
+	"auto-task-sheet-sniffer/pkg/gincana"
 	"fmt"
 	"io"
 	"net/http"
@@ -12,9 +13,13 @@ import (
 )
 
 type Gincana struct {
-	GetTasksEndpoint
+	TaskList   gincana.TaskList
 	HTMLParser func(*Task, string) error
 	Sniffers   []*Sniffer
+}
+
+func (g *Gincana) GetTasks() []*gincana.Task {
+	return nil
 }
 
 func (g *Gincana) Scan() {

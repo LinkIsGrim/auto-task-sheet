@@ -1,17 +1,48 @@
 package blackout
 
 import (
-	"auto-task-sheet-sniffer/pkg/sniffer"
+	"auto-task-sheet-sniffer/pkg/gincana"
+	"bytes"
+	"fmt"
 	"strings"
 
 	"golang.org/x/net/html"
 )
 
-// Grok 3 one-shot this, programming is dead.
+type TaskList struct {
+	URL         string
+	ContentType string
+	FormData    map[string]string
+	MockPath    string
+}
+
+func (t TaskList) Collect(mock bool) ([]byte, error) {
+	return nil, nil
+}
+
+func (t TaskList) Parse(data []byte) ([]gincana.Task, error) {
+	if data == nil {
+		return nil, fmt.Errorf("no data to parse")
+	}
+
+	doc, err := html.Parse(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+
+	tokenizer := taskListParser{}
+
+	table := findElement("table", "listaTarefas", doc)
+	if table != nil {
+		tokenizer.traverse(table)
+	}
+
+	return tokenizer.tasks, nil
+}
 
 type taskListParser struct {
-	tasks       []sniffer.Task
-	currentTask sniffer.Task
+	tasks       []Task
+	currentTask Task
 	columnIndex int
 	isHeader    bool
 }
@@ -21,7 +52,7 @@ func (t *taskListParser) traverse(n *html.Node) {
 		switch n.Data {
 		case "tr":
 			// Reset for new row
-			t.currentTask = sniffer.Task{}
+			t.currentTask = Task{}
 			t.columnIndex = 0
 			// Check if this is the header row
 			for c := n.FirstChild; c != nil; c = c.NextSibling {
@@ -79,21 +110,4 @@ func (t *taskListParser) traverse(n *html.Node) {
 	if n.Type == html.ElementNode && n.Data == "tr" && !t.isHeader && t.currentTask.Number != "" {
 		t.tasks = append(t.tasks, t.currentTask)
 	}
-}
-
-func parseTaskTable(htmlContent string) ([]sniffer.Task, error) {
-	doc, err := html.Parse(strings.NewReader(htmlContent))
-	if err != nil {
-		return nil, err
-	}
-
-	tokenizer := taskListParser{}
-
-	// Find the table with class "listaTarefas"
-	table := findElement("table", "listaTarefas", doc)
-	if table != nil {
-		tokenizer.traverse(table)
-	}
-
-	return tokenizer.tasks, nil
 }
