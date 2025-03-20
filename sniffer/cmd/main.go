@@ -2,27 +2,59 @@ package main
 
 import (
 	"auto-task-sheet-sniffer/internal/blackout"
-	"fmt"
+	"auto-task-sheet-sniffer/pkg/sniffer"
 	"time"
 )
 
-// TODO: sector filters
-// TODO: re-evaluate if parsing is within sniffer scope
-
-const UseMock = true
-const ScanPeriod = 5 * time.Second
+const (
+	PollingTime = 5 * time.Second
+	UseMockList = false
+)
 
 func main() {
-	c := time.Tick(ScanPeriod)
-	for range c {
-		fmt.Printf("Time is: %s\n", time.Now().Format(time.RFC3339))
-		tasks, err := blackout.Gincana.GetTasks(UseMock, blackout.FromCategory(blackout.FilterAll))
-		if err != nil {
-			fmt.Println("Error:", err)
-		}
+	blackout.Gincana.Sniffers = append(blackout.Gincana.Sniffers,
+		sniffer.NewSniffer(
+			blackout.Gincana,
+			PollingTime,
+			UseMockList,
+			"Artística",
+			blackout.FromCategory(blackout.FilterArt),
+			blackout.FromCategory(blackout.FilterMedia),
+			blackout.FromCategory(blackout.FilterBuilding),
+		),
 
-		for _, task := range tasks {
-			fmt.Printf("Task: %+v\n", task)
-		}
-	}
+		sniffer.NewSniffer(
+			blackout.Gincana,
+			PollingTime,
+			UseMockList,
+			"Charadas",
+			blackout.FromCategory(blackout.FilterLogic),
+		),
+
+		sniffer.NewSniffer(
+			blackout.Gincana,
+			PollingTime,
+			UseMockList,
+			"Diversas",
+			blackout.FromCategory(blackout.FilterMisc),
+		),
+
+		sniffer.NewSniffer(
+			blackout.Gincana,
+			PollingTime,
+			UseMockList,
+			"Esportiva",
+			blackout.FromCategory(blackout.FilterSports),
+		),
+
+		sniffer.NewSniffer(
+			blackout.Gincana,
+			PollingTime,
+			UseMockList,
+			"Rua",
+			blackout.FromCategory(blackout.FilterStreet),
+		),
+	)
+
+	blackout.Gincana.Scan()
 }

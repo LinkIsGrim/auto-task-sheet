@@ -19,6 +19,8 @@ var Gincana = sniffer.Gincana{
 		FilterFunc:   parseTaskTable,
 		MockFilePath: "testdata/blackout/mock_table.html",
 	},
+	HTMLParser: parseTaskInfo,
+	Sniffers:   []*sniffer.Sniffer{},
 }
 
 var idMatcher = regexp.MustCompile(`\?q=tarefas&t=(.*)&g=`)
