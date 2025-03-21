@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 
 	"github.com/go-rod/rod"
@@ -26,7 +27,9 @@ type BlackoutTask struct {
 }
 
 func (t *BlackoutTask) SavePDF(filepath string) error {
+	slog.Info("saving task", "num", t.Number, "path", filepath)
 	rod.New().MustConnect().MustPage(t.Link).MustWaitLoad().MustPDF(filepath)
+	slog.Info("saved task", "num", t.Number, "path", filepath)
 	return nil
 }
 
