@@ -14,9 +14,6 @@ const (
 func main() {
 	blackout.Gincana.Sniffers = append(blackout.Gincana.Sniffers,
 		sniffer.NewSniffer(
-			blackout.Gincana,
-			PollingTime,
-			UseMockList,
 			"Artística",
 			blackout.FromCategory(blackout.FilterArt),
 			blackout.FromCategory(blackout.FilterMedia),
@@ -24,33 +21,21 @@ func main() {
 		),
 
 		sniffer.NewSniffer(
-			blackout.Gincana,
-			PollingTime,
-			UseMockList,
 			"Charadas",
 			blackout.FromCategory(blackout.FilterLogic),
 		),
 
 		sniffer.NewSniffer(
-			blackout.Gincana,
-			PollingTime,
-			UseMockList,
 			"Diversas",
 			blackout.FromCategory(blackout.FilterMisc),
 		),
 
 		sniffer.NewSniffer(
-			blackout.Gincana,
-			PollingTime,
-			UseMockList,
 			"Esportiva",
 			blackout.FromCategory(blackout.FilterSports),
 		),
 
 		sniffer.NewSniffer(
-			blackout.Gincana,
-			PollingTime,
-			UseMockList,
 			"Rua",
 			blackout.FromCategory(blackout.FilterStreet),
 		),

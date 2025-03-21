@@ -1,12 +1,18 @@
 package gincana
 
 type Task interface {
-	Parse(data []byte) error
-	String()
-	SavePDF(filepath, filename string) error
+	Parse(data []byte) (Task, error)
+	String() string
+	SavePDF(filepath string) error
+	GetData() []byte
+	GetLink() string
+	GetNumber() string
+	GetFilePath() string
+	WithCategory(string) Task
+	Exists() bool
 }
 
 type TaskList interface {
 	Collect(mock bool) ([]byte, error)
-	Parse(data []byte) ([]*Task, error)
+	Parse(data []byte) ([]Task, error)
 }

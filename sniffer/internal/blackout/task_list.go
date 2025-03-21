@@ -4,23 +4,77 @@ import (
 	"auto-task-sheet-sniffer/pkg/gincana"
 	"bytes"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
 	"strings"
 
 	"golang.org/x/net/html"
+	"golang.org/x/net/html/charset"
 )
 
-type TaskList struct {
+type BlackoutTaskList struct {
 	URL         string
 	ContentType string
 	FormData    map[string]string
 	MockPath    string
 }
 
-func (t TaskList) Collect(mock bool) ([]byte, error) {
-	return nil, nil
+func (t *BlackoutTaskList) getBodyFromURL() ([]byte, error) {
+	// Prepare form data
+	formData := url.Values{}
+	for key, value := range t.FormData {
+		formData.Set(key, value)
+	}
+
+	// Create the request
+	req, err := http.NewRequest("POST", t.URL, strings.NewReader(formData.Encode()))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
+
+	// Set the Content-Type header
+	req.Header.Set("Content-Type", t.ContentType)
+
+	// Create HTTP client and execute request
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to make request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	// Detect and convert encoding to UTF-8
+	reader, err := charset.NewReader(resp.Body, resp.Header.Get("Content-Type"))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create charset reader: %w", err)
+	}
+
+	// Read the response
+	body, err := io.ReadAll(reader)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read response: %w", err)
+	}
+
+	return body, nil
 }
 
-func (t TaskList) Parse(data []byte) ([]gincana.Task, error) {
+func (t *BlackoutTaskList) Collect(mock bool) ([]byte, error) {
+	var (
+		body []byte
+		err  error
+	)
+	if mock {
+		body, err = os.ReadFile(t.MockPath)
+	} else {
+		body, err = t.getBodyFromURL()
+	}
+
+	return body, err
+}
+
+func (t *BlackoutTaskList) Parse(data []byte) ([]gincana.Task, error) {
 	if data == nil {
 		return nil, fmt.Errorf("no data to parse")
 	}
@@ -41,8 +95,9 @@ func (t TaskList) Parse(data []byte) ([]gincana.Task, error) {
 }
 
 type taskListParser struct {
-	tasks       []Task
-	currentTask Task
+	tasks       []gincana.Task
+	taskNums    []string
+	currentTask *BlackoutTask
 	columnIndex int
 	isHeader    bool
 }
@@ -52,7 +107,7 @@ func (t *taskListParser) traverse(n *html.Node) {
 		switch n.Data {
 		case "tr":
 			// Reset for new row
-			t.currentTask = Task{}
+			t.currentTask = &BlackoutTask{}
 			t.columnIndex = 0
 			// Check if this is the header row
 			for c := n.FirstChild; c != nil; c = c.NextSibling {
@@ -108,6 +163,9 @@ func (t *taskListParser) traverse(n *html.Node) {
 
 	// Append task when row is fully processed
 	if n.Type == html.ElementNode && n.Data == "tr" && !t.isHeader && t.currentTask.Number != "" {
-		t.tasks = append(t.tasks, t.currentTask)
+		if !t.currentTask.Exists() {
+			t.tasks = append(t.tasks, t.currentTask)
+			t.taskNums = append(t.taskNums, t.currentTask.Number)
+		}
 	}
 }

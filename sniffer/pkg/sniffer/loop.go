@@ -1,100 +1,66 @@
 package sniffer
 
 import (
-	"errors"
+	"auto-task-sheet-sniffer/pkg/gincana"
 	"fmt"
-	"io/fs"
 	"log/slog"
-	"os"
-	"time"
 
 	"github.com/gen2brain/beeep"
-	"github.com/go-rod/rod"
 )
 
 type Sniffer struct {
-	g              Gincana
-	scanPeriod     time.Duration
-	mock           bool
-	filters        []func(*GetTasksEndpoint)
-	forcedCategory string
-	found          chan *Task
+	filters  []func(*gincana.TaskList)
+	category string
+	found    chan gincana.Task
 }
 
-func NewSniffer(gincana Gincana, scanPeriod time.Duration, mock bool, forcedCategory string, withFilters ...func(*GetTasksEndpoint)) *Sniffer {
+func NewSniffer(withCategory string, withFilters ...func(*gincana.TaskList)) *Sniffer {
 	return &Sniffer{
-		g:              gincana,
-		scanPeriod:     scanPeriod,
-		mock:           mock,
-		forcedCategory: forcedCategory,
-		filters:        withFilters,
-		found:          make(chan *Task),
+		category: withCategory,
+		filters:  withFilters,
 	}
 }
 
-func (s *Sniffer) scan() {
-	c := time.Tick(s.scanPeriod)
-	for range c {
-		slog.Info("ticking", "time", time.Now().Format(time.RFC3339))
-		tasks, err := s.g.GetTasks(s.mock, s.filters...)
-		if err != nil {
-			slog.Error("failed to get tasks", "err", err)
+func (s *Sniffer) scan(g *Gincana) {
+	for _, task := range g.GetTasks(s.filters...) {
+
+		if task.Exists() {
+			continue
 		}
 
-		for _, task := range tasks {
-			task.Filepath = "tasks/" + task.Number + "/" + task.UUID + ".pdf"
+		slog.Info("found new task", "num", task.GetNumber(), "link", task.GetLink())
+		s.found <- task
+	}
+	close(s.found)
+}
 
-			_, err := os.Stat(task.Filepath)
-			if !errors.Is(err, fs.ErrNotExist) {
-				continue
-			}
+func (s *Sniffer) parse(task gincana.Task) {
+	go task.SavePDF(task.GetFilePath())
 
-			if s.forcedCategory != "" {
-				task.Category = s.forcedCategory
-			}
+	if task, err := task.Parse(task.GetData()); err == nil {
+		slog.Debug("parsed task", "num", task.GetNumber(), "source", task.GetLink())
 
-			slog.Info("found", "task", task.Number, "link", task.Link)
-			s.found <- &task
-		}
+		notify(task)
+	} else {
+		slog.Error("failed to parse task", "num", task.GetNumber(), "err", err)
 	}
 }
 
-func (s *Sniffer) parse(task *Task) {
-	go func() {
-		page := rod.New().MustConnect().MustPage(task.Link).MustWaitLoad()
-
-		go func(page *rod.Page) {
-			if s.g.HTMLParser != nil {
-				err := s.g.HTMLParser(task, page.MustHTML())
-				if err == nil {
-					slog.Info("parsed task", "num", task.Number, "source", task.Link)
-
-					notify(task)
-				}
-			}
-		}(page)
-
-		go func(page *rod.Page) {
-			page.MustPDF(task.Filepath)
-			slog.Info("saved task", "num", task.Number, "filepath", task.Filepath)
-		}(page)
-	}()
-}
-
-func notify(task *Task) {
+func notify(task gincana.Task) {
 	fmt.Println(task)
 
 	beeep.Alert(
-		fmt.Sprintf("Nova Tarefa - %s", task.Number),
+		fmt.Sprintf("Nova Tarefa - %s", task.GetNumber()),
 		task.String(),
 		"",
 	)
 }
 
-func (s *Sniffer) Run() {
-	go s.scan()
+func (s *Sniffer) Run(g *Gincana) {
+	s.found = make(chan gincana.Task)
+	go s.scan(g)
 
-	for {
-		s.parse(<-s.found)
+	for t := range s.found {
+		s.parse(t)
 	}
 }

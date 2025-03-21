@@ -1,13 +1,18 @@
 package blackout
 
 import (
+	"auto-task-sheet-sniffer/pkg/gincana"
 	"bytes"
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 
+	"github.com/go-rod/rod"
 	"golang.org/x/net/html"
 )
 
-type Task struct {
+type BlackoutTask struct {
 	UUID         string
 	Link         string
 	Number       string
@@ -17,15 +22,15 @@ type Task struct {
 	PostDate     string
 	ScoringInfo  string
 	DeliveryInfo string
-	Data         string
-	Filepath     string
+	Data         []byte
 }
 
-func (t Task) SavePDF(filepath, filename string) error {
+func (t *BlackoutTask) SavePDF(filepath string) error {
+	rod.New().MustConnect().MustPage(t.Link).MustWaitLoad().MustPDF(filepath)
 	return nil
 }
 
-func (t Task) String() string {
+func (t *BlackoutTask) String() string {
 	var output string
 	if t.Number != "" {
 		output += "Tarefa " + t.Number + "\n"
@@ -52,26 +57,54 @@ func (t Task) String() string {
 	return output
 }
 
-func (t *Task) Parse(data []byte) error {
-	if data == nil {
-		return fmt.Errorf("no data to parse")
-	}
+func (t *BlackoutTask) WithCategory(c string) gincana.Task {
+	t.Category = c
+	return t
+}
 
-	t.Data = string(data)
+func (t *BlackoutTask) Exists() bool {
+	_, err := os.Stat(t.GetFilePath())
+
+	return !errors.Is(err, fs.ErrNotExist)
+}
+
+func (t *BlackoutTask) GetData() []byte {
+	if t.Data == nil {
+		t.Data = []byte(rod.New().MustConnect().MustPage(t.Link).MustWaitLoad().MustHTML())
+	}
+	return t.Data
+}
+
+func (t *BlackoutTask) GetFilePath() string {
+	return "tasks/" + t.Number + "/" + t.UUID + ".pdf"
+}
+
+func (t *BlackoutTask) GetLink() string {
+	return t.Link
+}
+
+func (t *BlackoutTask) GetNumber() string {
+	return t.Number
+}
+
+func (t *BlackoutTask) Parse(data []byte) (gincana.Task, error) {
+	if data == nil {
+		return t, fmt.Errorf("no data to parse")
+	}
 
 	doc, err := html.Parse(bytes.NewReader(data))
 	if err != nil {
-		return fmt.Errorf("failed to parse task html")
+		return t, fmt.Errorf("failed to parse task html")
 	}
 
 	infoTable := findElement("div", "rodape", doc)
 	if infoTable == nil {
-		return fmt.Errorf("failed to find task footer")
+		return t, fmt.Errorf("failed to find task footer")
 	}
 
 	infoTable = findElement("table", "", infoTable)
 	if infoTable == nil {
-		return fmt.Errorf("failed to parse task info table")
+		return t, fmt.Errorf("failed to parse task info table")
 	}
 
 	tokenizer := taskInfoParser{}
@@ -80,7 +113,7 @@ func (t *Task) Parse(data []byte) error {
 	t.ScoringInfo = tokenizer.scoringInfo
 	t.DeliveryInfo = tokenizer.deliveryInfo
 
-	return nil
+	return t, nil
 }
 
 type taskInfoParser struct {

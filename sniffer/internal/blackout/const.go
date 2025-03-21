@@ -3,12 +3,14 @@ package blackout
 import (
 	"auto-task-sheet-sniffer/pkg/sniffer"
 	"regexp"
+	"time"
 )
 
 const viewTaskEndpoint = "https://equipeblackout.com/view.php?q="
 
 var Gincana = sniffer.Gincana{
-	TaskList: TaskList{
+	DisplayName: "Blackout - Liberato 2024",
+	TaskList: &BlackoutTaskList{
 		URL:         "https://equipeblackout.com/ajax/loadtask.php",
 		ContentType: "application/x-www-form-urlencoded",
 		FormData: map[string]string{
@@ -17,7 +19,10 @@ var Gincana = sniffer.Gincana{
 		},
 		MockPath: "testdata/blackout/mock_table.html",
 	},
-	Sniffers: []*sniffer.Sniffer{},
+	Sniffers:        []*sniffer.Sniffer{},
+	PollingPeriod:   5 * time.Second,
+	PollingInterval: 1 * time.Second,
+	Mock:            true,
 }
 
 var idMatcher = regexp.MustCompile(`\?q=tarefas&t=(.*)&g=`)
