@@ -1,13 +1,6 @@
 # Sniffer
 Repeatedly check [Blackout's website](https://equipeblackout.com/?q=selgin) for new tasks, read the data and POST to the API server. 
 
-Probably going to be a mess of hacked together bash & python scripts with a Go gRPC client.
-Will absolutely need to use OCR to extract the data.
-
-Probably https://github.com/tesseract-ocr/tesseract and https://github.com/otiai10/gosseract for OCR, bash/python for getting the tasks from the website.
-
-Need to figure out how to print the tasks to PDF. This will be a bitch and a half and an RPA agent would probably be best (Meta pls sponsor). Though maybe some there's some magic possible.
-
 Archives of the website are available in the Wayback Machine. Sample task data containing most cases we'll need to handle are in [sample_data](./sample_data).
 
 An archive of a task posting can be found [here](http://web.archive.org/web/20230929023751/http://equipeblackout.com/?q=tarefas&g=31d6c2b0ccd3fa86f23d92dd6f2a846b), another one (with multiple tasks posted at the bottom) [here](http://web.archive.org/web/20240712200347/http://equipeblackout.com/?q=tarefas&g=37357d1de48b94eb212bd0aaf703e001).
@@ -16,6 +9,8 @@ More valid archives:
 - http://web.archive.org/web/20240915204522/http://equipeblackout.com/?q=tarefas&g=52bc491222fa86cf3ddefa875782df21
 - http://web.archive.org/web/20240712200347/http://equipeblackout.com/?q=tarefas&g=37357d1de48b94eb212bd0aaf703e001
 - http://web.archive.org/web/20240915192653/http://equipeblackout.com/?q=tarefas&g=0f9546e9f17323633d47798635aceb88
+
+Pretty much done other than sending notifications to WhatsApp and the API server. Easier than we thought.
 
 # API Server
 CRUD for tasks on the database and time-keeping.
