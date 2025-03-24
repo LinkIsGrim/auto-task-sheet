@@ -1,4 +1,4 @@
-module auto-task-sheet-sniffer
+module github.com/linkisgrim/auto-task-sheet/sniffer
 
 go 1.23.6
 

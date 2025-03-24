@@ -1,7 +1,7 @@
 package blackout
 
 import (
-	"auto-task-sheet-sniffer/pkg/gincana"
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
 )
 
 type CategoryFilter struct {

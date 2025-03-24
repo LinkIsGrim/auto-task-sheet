@@ -1,9 +1,10 @@
 package sniffer
 
 import (
-	"auto-task-sheet-sniffer/pkg/gincana"
 	"fmt"
 	"log/slog"
+
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
 
 	"github.com/gen2brain/beeep"
 )

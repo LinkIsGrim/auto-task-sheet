@@ -1,9 +1,10 @@
 package blackout
 
 import (
-	"auto-task-sheet-sniffer/pkg/sniffer"
 	"regexp"
 	"time"
+
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/sniffer"
 )
 
 const viewTaskEndpoint = "https://equipeblackout.com/view.php?q="
@@ -20,9 +21,9 @@ var Gincana = sniffer.Gincana{
 		MockPath: "testdata/blackout/mock_table.html",
 	},
 	Sniffers:        []*sniffer.Sniffer{},
-	PollingPeriod:   5 * time.Second,
-	PollingInterval: 1 * time.Second,
-	Mock:            true,
+	PollingPeriod:   60 * time.Second,
+	PollingInterval: 3 * time.Second,
+	Mock:            false,
 }
 
 var idMatcher = regexp.MustCompile(`\?q=tarefas&t=(.*)&g=`)

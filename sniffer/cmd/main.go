@@ -1,14 +1,8 @@
 package main
 
 import (
-	"auto-task-sheet-sniffer/internal/blackout"
-	"auto-task-sheet-sniffer/pkg/sniffer"
-	"time"
-)
-
-const (
-	PollingTime = 5 * time.Second
-	UseMockList = false
+	"github.com/linkisgrim/auto-task-sheet/sniffer/internal/blackout"
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/sniffer"
 )
 
 func main() {

@@ -1,7 +1,6 @@
 package blackout
 
 import (
-	"auto-task-sheet-sniffer/pkg/gincana"
 	"bytes"
 	"fmt"
 	"io"
@@ -9,6 +8,8 @@ import (
 	"net/url"
 	"os"
 	"strings"
+
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
 
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/charset"

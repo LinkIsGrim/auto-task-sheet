@@ -1,13 +1,14 @@
 package blackout
 
 import (
-	"auto-task-sheet-sniffer/pkg/gincana"
 	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
 	"log/slog"
 	"os"
+
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
 
 	"github.com/go-rod/rod"
 	"golang.org/x/net/html"

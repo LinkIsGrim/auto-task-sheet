@@ -1,9 +1,10 @@
 package sniffer
 
 import (
-	"auto-task-sheet-sniffer/pkg/gincana"
 	"log/slog"
 	"time"
+
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
 )
 
 type Gincana struct {
