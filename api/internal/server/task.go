@@ -1,7 +1,7 @@
 package server
 
 import (
-	"github.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/taskpb"
+	"github.com/linkisgrim/auto-task-sheet/gen/go/v1/taskpb"
 )
 
 type taskServer struct {

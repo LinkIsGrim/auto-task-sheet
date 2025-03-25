@@ -120,7 +120,7 @@ const file_task_sheet_v1_time_proto_rawDesc = "" +
 	"\x0fGetTimeResponse\x12B\n" +
 	"\x0fclient_set_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\rclientSetTime2O\n" +
 	"\vTimeService\x12@\n" +
-	"\aGetTime\x12\x19.timepb.v1.GetTimeRequest\x1a\x1a.timepb.v1.GetTimeResponseBCZAgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/timepbb\x06proto3"
+	"\aGetTime\x12\x19.timepb.v1.GetTimeRequest\x1a\x1a.timepb.v1.GetTimeResponseB8Z6github.com/linkisgrim/auto-task-sheet/gen/go/v1/timepbb\x06proto3"
 
 var (
 	file_task_sheet_v1_time_proto_rawDescOnce sync.Once

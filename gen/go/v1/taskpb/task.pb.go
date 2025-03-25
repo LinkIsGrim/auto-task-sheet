@@ -733,7 +733,7 @@ const file_task_sheet_v1_task_proto_rawDesc = "" +
 	"\aGetTask\x12\x19.taskpb.v1.GetTaskRequest\x1a\x1a.taskpb.v1.GetTaskResponse\x12F\n" +
 	"\tListTasks\x12\x1b.taskpb.v1.ListTasksRequest\x1a\x1c.taskpb.v1.ListTasksResponse\x12I\n" +
 	"\n" +
-	"UpdateTask\x12\x1c.taskpb.v1.UpdateTaskRequest\x1a\x1d.taskpb.v1.UpdateTaskResponseBCZAgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/taskpbb\x06proto3"
+	"UpdateTask\x12\x1c.taskpb.v1.UpdateTaskRequest\x1a\x1d.taskpb.v1.UpdateTaskResponseB8Z6github.com/linkisgrim/auto-task-sheet/gen/go/v1/taskpbb\x06proto3"
 
 var (
 	file_task_sheet_v1_task_proto_rawDescOnce sync.Once

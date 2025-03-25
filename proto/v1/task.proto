@@ -5,7 +5,7 @@ package taskpb.v1;
 import "google/protobuf/timestamp.proto";
 
 // Go package, for the API server
-option go_package = "github.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/taskpb";
+option go_package = "github.com/linkisgrim/auto-task-sheet/gen/go/v1/taskpb";
 
 service TaskService {
     rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);

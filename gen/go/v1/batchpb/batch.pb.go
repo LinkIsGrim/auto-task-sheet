@@ -682,7 +682,7 @@ const file_task_sheet_v1_batch_proto_rawDesc = "" +
 	"\vListBatches\x12\x1e.batchpb.v1.ListBatchesRequest\x1a\x1f.batchpb.v1.ListBatchesResponse\x12N\n" +
 	"\vUpdateBatch\x12\x1e.batchpb.v1.UpdateBatchRequest\x1a\x1f.batchpb.v1.UpdateBatchResponse\x12N\n" +
 	"\vDeleteBatch\x12\x1e.batchpb.v1.DeleteBatchRequest\x1a\x1f.batchpb.v1.DeleteBatchResponse\x12N\n" +
-	"\vReportBatch\x12\x1e.batchpb.v1.ReportBatchRequest\x1a\x1f.batchpb.v1.ReportBatchResponseBDZBgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/batchpbb\x06proto3"
+	"\vReportBatch\x12\x1e.batchpb.v1.ReportBatchRequest\x1a\x1f.batchpb.v1.ReportBatchResponseB9Z7github.com/linkisgrim/auto-task-sheet/gen/go/v1/batchpbb\x06proto3"
 
 var (
 	file_task_sheet_v1_batch_proto_rawDescOnce sync.Once
