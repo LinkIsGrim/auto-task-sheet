@@ -6,7 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/duration.proto";
 
 // Go package, for the API server
-option go_package = "/go_pb";
+option go_package = "github.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/batchpb";
 
 // TODO: JS package, for the web client
 

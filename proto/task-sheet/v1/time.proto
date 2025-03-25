@@ -5,7 +5,7 @@ package timepb;
 import "google/protobuf/timestamp.proto";
 
 // Go package, for the API server
-option go_package = "/go_pb";
+option go_package = "github.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/timepb";
 
 // TODO: JS package, for the web client
 
