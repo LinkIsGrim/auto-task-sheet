@@ -1,4 +1,4 @@
-module github.com/linkisgrim/auto-task-sheet/gen/go/task-sheet
+module github.com/linkisgrim/auto-task-sheet/gen/go
 
 go 1.23.6
 
