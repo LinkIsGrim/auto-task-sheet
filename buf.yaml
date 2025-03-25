@@ -1,0 +1,16 @@
+version: v2
+modules:
+  - path: proto  # directory with the '.proto' files
+breaking:
+  use:
+    - FILE
+  ignore:
+    - vendor
+lint:
+  use:
+    - DEFAULT
+    - PACKAGE_NO_IMPORT_CYCLE
+  except:
+    - PACKAGE_DIRECTORY_MATCH
+  ignore:
+    - vendor
