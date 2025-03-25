@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package batchpb;
+package batchpb.v1;
 
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/duration.proto";
@@ -13,7 +13,7 @@ option go_package = "github.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/
 service BatchService {
     rpc CreateBatch(CreateBatchRequest) returns (CreateBatchResponse);
     rpc GetBatch(GetBatchRequest) returns (GetBatchResponse);
-    rpc ListBatches(ListBachesRequest) returns (ListBatchesResponse);
+    rpc ListBatches(ListBatchesRequest) returns (ListBatchesResponse);
     rpc UpdateBatch(UpdateBatchRequest) returns (UpdateBatchResponse);
     rpc DeleteBatch(DeleteBatchRequest) returns (DeleteBatchResponse);
     rpc ReportBatch(ReportBatchRequest) returns (ReportBatchResponse);
@@ -59,7 +59,7 @@ message UpdateBatchResponse {
     BatchData data = 1;
 }
 
-message ListBachesRequest {
+message ListBatchesRequest {
     optional bool has_open_tasks = 1;
     optional bool has_closed_tasks = 2;
 }

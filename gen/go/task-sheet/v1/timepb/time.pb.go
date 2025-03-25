@@ -114,13 +114,13 @@ var File_task_sheet_v1_time_proto protoreflect.FileDescriptor
 
 const file_task_sheet_v1_time_proto_rawDesc = "" +
 	"\n" +
-	"\x18task-sheet/v1/time.proto\x12\x06timepb\x1a\x1fgoogle/protobuf/timestamp.proto\"\\\n" +
+	"\x18task-sheet/v1/time.proto\x12\ttimepb.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\\\n" +
 	"\x0eGetTimeRequest\x12J\n" +
 	"\x13client_request_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x11clientRequestTime\"U\n" +
 	"\x0fGetTimeResponse\x12B\n" +
-	"\x0fclient_set_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\rclientSetTime2I\n" +
-	"\vTimeService\x12:\n" +
-	"\aGetTime\x12\x16.timepb.GetTimeRequest\x1a\x17.timepb.GetTimeResponseBCZAgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/timepbb\x06proto3"
+	"\x0fclient_set_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\rclientSetTime2O\n" +
+	"\vTimeService\x12@\n" +
+	"\aGetTime\x12\x19.timepb.v1.GetTimeRequest\x1a\x1a.timepb.v1.GetTimeResponseBCZAgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/timepbb\x06proto3"
 
 var (
 	file_task_sheet_v1_time_proto_rawDescOnce sync.Once
@@ -136,15 +136,15 @@ func file_task_sheet_v1_time_proto_rawDescGZIP() []byte {
 
 var file_task_sheet_v1_time_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_task_sheet_v1_time_proto_goTypes = []any{
-	(*GetTimeRequest)(nil),        // 0: timepb.GetTimeRequest
-	(*GetTimeResponse)(nil),       // 1: timepb.GetTimeResponse
+	(*GetTimeRequest)(nil),        // 0: timepb.v1.GetTimeRequest
+	(*GetTimeResponse)(nil),       // 1: timepb.v1.GetTimeResponse
 	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
 }
 var file_task_sheet_v1_time_proto_depIdxs = []int32{
-	2, // 0: timepb.GetTimeRequest.client_request_time:type_name -> google.protobuf.Timestamp
-	2, // 1: timepb.GetTimeResponse.client_set_time:type_name -> google.protobuf.Timestamp
-	0, // 2: timepb.TimeService.GetTime:input_type -> timepb.GetTimeRequest
-	1, // 3: timepb.TimeService.GetTime:output_type -> timepb.GetTimeResponse
+	2, // 0: timepb.v1.GetTimeRequest.client_request_time:type_name -> google.protobuf.Timestamp
+	2, // 1: timepb.v1.GetTimeResponse.client_set_time:type_name -> google.protobuf.Timestamp
+	0, // 2: timepb.v1.TimeService.GetTime:input_type -> timepb.v1.GetTimeRequest
+	1, // 3: timepb.v1.TimeService.GetTime:output_type -> timepb.v1.GetTimeResponse
 	3, // [3:4] is the sub-list for method output_type
 	2, // [2:3] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name

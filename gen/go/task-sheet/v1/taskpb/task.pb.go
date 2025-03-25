@@ -663,7 +663,7 @@ var File_task_sheet_v1_task_proto protoreflect.FileDescriptor
 
 const file_task_sheet_v1_task_proto_rawDesc = "" +
 	"\n" +
-	"\x18task-sheet/v1/task.proto\x12\x06taskpb\x1a\x1fgoogle/protobuf/timestamp.proto\"\xec\x05\n" +
+	"\x18task-sheet/v1/task.proto\x12\ttaskpb.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf2\x05\n" +
 	"\bTaskData\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x16\n" +
@@ -671,14 +671,14 @@ const file_task_sheet_v1_task_proto_rawDesc = "" +
 	"\x05batch\x18\x04 \x01(\rR\x05batch\x12\x1d\n" +
 	"\n" +
 	"max_points\x18\x05 \x01(\rR\tmaxPoints\x12\x1b\n" +
-	"\x06sector\x18\x06 \x01(\tH\x00R\x06sector\x88\x01\x01\x127\n" +
-	"\ascoring\x18\a \x03(\v2\x1d.taskpb.TaskData.ScoringEntryR\ascoring\x12-\n" +
+	"\x06sector\x18\x06 \x01(\tH\x00R\x06sector\x88\x01\x01\x12:\n" +
+	"\ascoring\x18\a \x03(\v2 .taskpb.v1.TaskData.ScoringEntryR\ascoring\x12-\n" +
 	"\x10raw_file_content\x18\b \x01(\fH\x01R\x0erawFileContent\x88\x01\x01\x12B\n" +
 	"\ftime_created\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x02R\vtimeCreated\x88\x01\x01\x12O\n" +
 	"\x13time_delivery_start\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampH\x03R\x11timeDeliveryStart\x88\x01\x01\x12K\n" +
-	"\x11time_delivery_end\x18\v \x01(\v2\x1a.google.protobuf.TimestampH\x04R\x0ftimeDeliveryEnd\x88\x01\x01\x12.\n" +
-	"\x04info\x18\f \x03(\v2\x1a.taskpb.TaskData.InfoEntryR\x04info\x1a:\n" +
+	"\x11time_delivery_end\x18\v \x01(\v2\x1a.google.protobuf.TimestampH\x04R\x0ftimeDeliveryEnd\x88\x01\x01\x121\n" +
+	"\x04info\x18\f \x03(\v2\x1d.taskpb.v1.TaskData.InfoEntryR\x04info\x1a:\n" +
 	"\fScoringEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1a7\n" +
@@ -689,21 +689,21 @@ const file_task_sheet_v1_task_proto_rawDesc = "" +
 	"\x11_raw_file_contentB\x0f\n" +
 	"\r_time_createdB\x16\n" +
 	"\x14_time_delivery_startB\x14\n" +
-	"\x12_time_delivery_end\"9\n" +
-	"\x11CreateTaskRequest\x12$\n" +
-	"\x04task\x18\x01 \x01(\v2\x10.taskpb.TaskDataR\x04task\":\n" +
-	"\x12CreateTaskResponse\x12$\n" +
-	"\x04task\x18\x01 \x01(\v2\x10.taskpb.TaskDataR\x04task\"M\n" +
+	"\x12_time_delivery_end\"<\n" +
+	"\x11CreateTaskRequest\x12'\n" +
+	"\x04task\x18\x01 \x01(\v2\x13.taskpb.v1.TaskDataR\x04task\"=\n" +
+	"\x12CreateTaskResponse\x12'\n" +
+	"\x04task\x18\x01 \x01(\v2\x13.taskpb.v1.TaskDataR\x04task\"P\n" +
 	"\x11UpdateTaskRequest\x12\x12\n" +
-	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12$\n" +
-	"\x04task\x18\x02 \x01(\v2\x10.taskpb.TaskDataR\x04task\":\n" +
-	"\x12UpdateTaskResponse\x12$\n" +
-	"\x04task\x18\x01 \x01(\v2\x10.taskpb.TaskDataR\x04task\"$\n" +
+	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12'\n" +
+	"\x04task\x18\x02 \x01(\v2\x13.taskpb.v1.TaskDataR\x04task\"=\n" +
+	"\x12UpdateTaskResponse\x12'\n" +
+	"\x04task\x18\x01 \x01(\v2\x13.taskpb.v1.TaskDataR\x04task\"$\n" +
 	"\x0eGetTaskRequest\x12\x12\n" +
-	"\x04uuid\x18\x01 \x01(\tR\x04uuid\"K\n" +
+	"\x04uuid\x18\x01 \x01(\tR\x04uuid\"N\n" +
 	"\x0fGetTaskResponse\x12\x12\n" +
-	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12$\n" +
-	"\x04task\x18\x02 \x01(\v2\x10.taskpb.TaskDataR\x04task\"\xc4\x03\n" +
+	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12'\n" +
+	"\x04task\x18\x02 \x01(\v2\x13.taskpb.v1.TaskDataR\x04task\"\xc4\x03\n" +
 	"\x10ListTasksRequest\x12-\n" +
 	"\x10with_title_regex\x18\x01 \x01(\tH\x00R\x0ewithTitleRegex\x88\x01\x01\x12-\n" +
 	"\x13with_number_from_to\x18\x02 \x03(\rR\x10withNumberFromTo\x12/\n" +
@@ -718,22 +718,22 @@ const file_task_sheet_v1_task_proto_rawDesc = "" +
 	"\x12_with_sector_regexB\v\n" +
 	"\t_has_fileB\r\n" +
 	"\v_since_timeB\r\n" +
-	"\v_until_time\";\n" +
-	"\x11ListTasksResponse\x12&\n" +
-	"\x05tasks\x18\x01 \x03(\v2\x10.taskpb.TaskDataR\x05tasks\"'\n" +
+	"\v_until_time\">\n" +
+	"\x11ListTasksResponse\x12)\n" +
+	"\x05tasks\x18\x01 \x03(\v2\x13.taskpb.v1.TaskDataR\x05tasks\"'\n" +
 	"\x11DeleteTaskRequest\x12\x12\n" +
-	"\x04uuid\x18\x01 \x01(\tR\x04uuid\":\n" +
-	"\x12DeleteTaskResponse\x12$\n" +
-	"\x04task\x18\x01 \x01(\v2\x10.taskpb.TaskDataR\x04task2\xda\x02\n" +
-	"\vTaskService\x12C\n" +
+	"\x04uuid\x18\x01 \x01(\tR\x04uuid\"=\n" +
+	"\x12DeleteTaskResponse\x12'\n" +
+	"\x04task\x18\x01 \x01(\v2\x13.taskpb.v1.TaskDataR\x04task2\xf8\x02\n" +
+	"\vTaskService\x12I\n" +
 	"\n" +
-	"CreateTask\x12\x19.taskpb.CreateTaskRequest\x1a\x1a.taskpb.CreateTaskResponse\x12C\n" +
+	"CreateTask\x12\x1c.taskpb.v1.CreateTaskRequest\x1a\x1d.taskpb.v1.CreateTaskResponse\x12I\n" +
 	"\n" +
-	"DeleteTask\x12\x19.taskpb.DeleteTaskRequest\x1a\x1a.taskpb.DeleteTaskResponse\x12:\n" +
-	"\aGetTask\x12\x16.taskpb.GetTaskRequest\x1a\x17.taskpb.GetTaskResponse\x12@\n" +
-	"\tListTasks\x12\x18.taskpb.ListTasksRequest\x1a\x19.taskpb.ListTasksResponse\x12C\n" +
+	"DeleteTask\x12\x1c.taskpb.v1.DeleteTaskRequest\x1a\x1d.taskpb.v1.DeleteTaskResponse\x12@\n" +
+	"\aGetTask\x12\x19.taskpb.v1.GetTaskRequest\x1a\x1a.taskpb.v1.GetTaskResponse\x12F\n" +
+	"\tListTasks\x12\x1b.taskpb.v1.ListTasksRequest\x1a\x1c.taskpb.v1.ListTasksResponse\x12I\n" +
 	"\n" +
-	"UpdateTask\x12\x19.taskpb.UpdateTaskRequest\x1a\x1a.taskpb.UpdateTaskResponseBCZAgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/taskpbb\x06proto3"
+	"UpdateTask\x12\x1c.taskpb.v1.UpdateTaskRequest\x1a\x1d.taskpb.v1.UpdateTaskResponseBCZAgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/taskpbb\x06proto3"
 
 var (
 	file_task_sheet_v1_task_proto_rawDescOnce sync.Once
@@ -749,46 +749,46 @@ func file_task_sheet_v1_task_proto_rawDescGZIP() []byte {
 
 var file_task_sheet_v1_task_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_task_sheet_v1_task_proto_goTypes = []any{
-	(*TaskData)(nil),              // 0: taskpb.TaskData
-	(*CreateTaskRequest)(nil),     // 1: taskpb.CreateTaskRequest
-	(*CreateTaskResponse)(nil),    // 2: taskpb.CreateTaskResponse
-	(*UpdateTaskRequest)(nil),     // 3: taskpb.UpdateTaskRequest
-	(*UpdateTaskResponse)(nil),    // 4: taskpb.UpdateTaskResponse
-	(*GetTaskRequest)(nil),        // 5: taskpb.GetTaskRequest
-	(*GetTaskResponse)(nil),       // 6: taskpb.GetTaskResponse
-	(*ListTasksRequest)(nil),      // 7: taskpb.ListTasksRequest
-	(*ListTasksResponse)(nil),     // 8: taskpb.ListTasksResponse
-	(*DeleteTaskRequest)(nil),     // 9: taskpb.DeleteTaskRequest
-	(*DeleteTaskResponse)(nil),    // 10: taskpb.DeleteTaskResponse
-	nil,                           // 11: taskpb.TaskData.ScoringEntry
-	nil,                           // 12: taskpb.TaskData.InfoEntry
+	(*TaskData)(nil),              // 0: taskpb.v1.TaskData
+	(*CreateTaskRequest)(nil),     // 1: taskpb.v1.CreateTaskRequest
+	(*CreateTaskResponse)(nil),    // 2: taskpb.v1.CreateTaskResponse
+	(*UpdateTaskRequest)(nil),     // 3: taskpb.v1.UpdateTaskRequest
+	(*UpdateTaskResponse)(nil),    // 4: taskpb.v1.UpdateTaskResponse
+	(*GetTaskRequest)(nil),        // 5: taskpb.v1.GetTaskRequest
+	(*GetTaskResponse)(nil),       // 6: taskpb.v1.GetTaskResponse
+	(*ListTasksRequest)(nil),      // 7: taskpb.v1.ListTasksRequest
+	(*ListTasksResponse)(nil),     // 8: taskpb.v1.ListTasksResponse
+	(*DeleteTaskRequest)(nil),     // 9: taskpb.v1.DeleteTaskRequest
+	(*DeleteTaskResponse)(nil),    // 10: taskpb.v1.DeleteTaskResponse
+	nil,                           // 11: taskpb.v1.TaskData.ScoringEntry
+	nil,                           // 12: taskpb.v1.TaskData.InfoEntry
 	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
 }
 var file_task_sheet_v1_task_proto_depIdxs = []int32{
-	11, // 0: taskpb.TaskData.scoring:type_name -> taskpb.TaskData.ScoringEntry
-	13, // 1: taskpb.TaskData.time_created:type_name -> google.protobuf.Timestamp
-	13, // 2: taskpb.TaskData.time_delivery_start:type_name -> google.protobuf.Timestamp
-	13, // 3: taskpb.TaskData.time_delivery_end:type_name -> google.protobuf.Timestamp
-	12, // 4: taskpb.TaskData.info:type_name -> taskpb.TaskData.InfoEntry
-	0,  // 5: taskpb.CreateTaskRequest.task:type_name -> taskpb.TaskData
-	0,  // 6: taskpb.CreateTaskResponse.task:type_name -> taskpb.TaskData
-	0,  // 7: taskpb.UpdateTaskRequest.task:type_name -> taskpb.TaskData
-	0,  // 8: taskpb.UpdateTaskResponse.task:type_name -> taskpb.TaskData
-	0,  // 9: taskpb.GetTaskResponse.task:type_name -> taskpb.TaskData
-	13, // 10: taskpb.ListTasksRequest.since_time:type_name -> google.protobuf.Timestamp
-	13, // 11: taskpb.ListTasksRequest.until_time:type_name -> google.protobuf.Timestamp
-	0,  // 12: taskpb.ListTasksResponse.tasks:type_name -> taskpb.TaskData
-	0,  // 13: taskpb.DeleteTaskResponse.task:type_name -> taskpb.TaskData
-	1,  // 14: taskpb.TaskService.CreateTask:input_type -> taskpb.CreateTaskRequest
-	9,  // 15: taskpb.TaskService.DeleteTask:input_type -> taskpb.DeleteTaskRequest
-	5,  // 16: taskpb.TaskService.GetTask:input_type -> taskpb.GetTaskRequest
-	7,  // 17: taskpb.TaskService.ListTasks:input_type -> taskpb.ListTasksRequest
-	3,  // 18: taskpb.TaskService.UpdateTask:input_type -> taskpb.UpdateTaskRequest
-	2,  // 19: taskpb.TaskService.CreateTask:output_type -> taskpb.CreateTaskResponse
-	10, // 20: taskpb.TaskService.DeleteTask:output_type -> taskpb.DeleteTaskResponse
-	6,  // 21: taskpb.TaskService.GetTask:output_type -> taskpb.GetTaskResponse
-	8,  // 22: taskpb.TaskService.ListTasks:output_type -> taskpb.ListTasksResponse
-	4,  // 23: taskpb.TaskService.UpdateTask:output_type -> taskpb.UpdateTaskResponse
+	11, // 0: taskpb.v1.TaskData.scoring:type_name -> taskpb.v1.TaskData.ScoringEntry
+	13, // 1: taskpb.v1.TaskData.time_created:type_name -> google.protobuf.Timestamp
+	13, // 2: taskpb.v1.TaskData.time_delivery_start:type_name -> google.protobuf.Timestamp
+	13, // 3: taskpb.v1.TaskData.time_delivery_end:type_name -> google.protobuf.Timestamp
+	12, // 4: taskpb.v1.TaskData.info:type_name -> taskpb.v1.TaskData.InfoEntry
+	0,  // 5: taskpb.v1.CreateTaskRequest.task:type_name -> taskpb.v1.TaskData
+	0,  // 6: taskpb.v1.CreateTaskResponse.task:type_name -> taskpb.v1.TaskData
+	0,  // 7: taskpb.v1.UpdateTaskRequest.task:type_name -> taskpb.v1.TaskData
+	0,  // 8: taskpb.v1.UpdateTaskResponse.task:type_name -> taskpb.v1.TaskData
+	0,  // 9: taskpb.v1.GetTaskResponse.task:type_name -> taskpb.v1.TaskData
+	13, // 10: taskpb.v1.ListTasksRequest.since_time:type_name -> google.protobuf.Timestamp
+	13, // 11: taskpb.v1.ListTasksRequest.until_time:type_name -> google.protobuf.Timestamp
+	0,  // 12: taskpb.v1.ListTasksResponse.tasks:type_name -> taskpb.v1.TaskData
+	0,  // 13: taskpb.v1.DeleteTaskResponse.task:type_name -> taskpb.v1.TaskData
+	1,  // 14: taskpb.v1.TaskService.CreateTask:input_type -> taskpb.v1.CreateTaskRequest
+	9,  // 15: taskpb.v1.TaskService.DeleteTask:input_type -> taskpb.v1.DeleteTaskRequest
+	5,  // 16: taskpb.v1.TaskService.GetTask:input_type -> taskpb.v1.GetTaskRequest
+	7,  // 17: taskpb.v1.TaskService.ListTasks:input_type -> taskpb.v1.ListTasksRequest
+	3,  // 18: taskpb.v1.TaskService.UpdateTask:input_type -> taskpb.v1.UpdateTaskRequest
+	2,  // 19: taskpb.v1.TaskService.CreateTask:output_type -> taskpb.v1.CreateTaskResponse
+	10, // 20: taskpb.v1.TaskService.DeleteTask:output_type -> taskpb.v1.DeleteTaskResponse
+	6,  // 21: taskpb.v1.TaskService.GetTask:output_type -> taskpb.v1.GetTaskResponse
+	8,  // 22: taskpb.v1.TaskService.ListTasks:output_type -> taskpb.v1.ListTasksResponse
+	4,  // 23: taskpb.v1.TaskService.UpdateTask:output_type -> taskpb.v1.UpdateTaskResponse
 	19, // [19:24] is the sub-list for method output_type
 	14, // [14:19] is the sub-list for method input_type
 	14, // [14:14] is the sub-list for extension type_name

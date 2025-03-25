@@ -1,13 +1,11 @@
 syntax = "proto3";
 
-package timepb;
+package timepb.v1;
 
 import "google/protobuf/timestamp.proto";
 
 // Go package, for the API server
 option go_package = "github.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/timepb";
-
-// TODO: JS package, for the web client
 
 service TimeService {
     rpc GetTime(GetTimeRequest) returns (GetTimeResponse);

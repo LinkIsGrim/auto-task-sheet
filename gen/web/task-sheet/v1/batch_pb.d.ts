@@ -210,26 +210,26 @@ export namespace UpdateBatchResponse {
   }
 }
 
-export class ListBachesRequest extends jspb.Message {
+export class ListBatchesRequest extends jspb.Message {
   getHasOpenTasks(): boolean;
-  setHasOpenTasks(value: boolean): ListBachesRequest;
+  setHasOpenTasks(value: boolean): ListBatchesRequest;
   hasHasOpenTasks(): boolean;
-  clearHasOpenTasks(): ListBachesRequest;
+  clearHasOpenTasks(): ListBatchesRequest;
 
   getHasClosedTasks(): boolean;
-  setHasClosedTasks(value: boolean): ListBachesRequest;
+  setHasClosedTasks(value: boolean): ListBatchesRequest;
   hasHasClosedTasks(): boolean;
-  clearHasClosedTasks(): ListBachesRequest;
+  clearHasClosedTasks(): ListBatchesRequest;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): ListBachesRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: ListBachesRequest): ListBachesRequest.AsObject;
-  static serializeBinaryToWriter(message: ListBachesRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): ListBachesRequest;
-  static deserializeBinaryFromReader(message: ListBachesRequest, reader: jspb.BinaryReader): ListBachesRequest;
+  toObject(includeInstance?: boolean): ListBatchesRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ListBatchesRequest): ListBatchesRequest.AsObject;
+  static serializeBinaryToWriter(message: ListBatchesRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ListBatchesRequest;
+  static deserializeBinaryFromReader(message: ListBatchesRequest, reader: jspb.BinaryReader): ListBatchesRequest;
 }
 
-export namespace ListBachesRequest {
+export namespace ListBatchesRequest {
   export type AsObject = {
     hasOpenTasks?: boolean,
     hasClosedTasks?: boolean,

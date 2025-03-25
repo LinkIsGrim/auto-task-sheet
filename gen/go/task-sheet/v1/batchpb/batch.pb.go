@@ -451,7 +451,7 @@ func (x *UpdateBatchResponse) GetData() *BatchData {
 	return nil
 }
 
-type ListBachesRequest struct {
+type ListBatchesRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	HasOpenTasks   *bool                  `protobuf:"varint,1,opt,name=has_open_tasks,json=hasOpenTasks,proto3,oneof" json:"has_open_tasks,omitempty"`
 	HasClosedTasks *bool                  `protobuf:"varint,2,opt,name=has_closed_tasks,json=hasClosedTasks,proto3,oneof" json:"has_closed_tasks,omitempty"`
@@ -459,20 +459,20 @@ type ListBachesRequest struct {
 	sizeCache      protoimpl.SizeCache
 }
 
-func (x *ListBachesRequest) Reset() {
-	*x = ListBachesRequest{}
+func (x *ListBatchesRequest) Reset() {
+	*x = ListBatchesRequest{}
 	mi := &file_task_sheet_v1_batch_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListBachesRequest) String() string {
+func (x *ListBatchesRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListBachesRequest) ProtoMessage() {}
+func (*ListBatchesRequest) ProtoMessage() {}
 
-func (x *ListBachesRequest) ProtoReflect() protoreflect.Message {
+func (x *ListBatchesRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_task_sheet_v1_batch_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -484,19 +484,19 @@ func (x *ListBachesRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListBachesRequest.ProtoReflect.Descriptor instead.
-func (*ListBachesRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListBatchesRequest.ProtoReflect.Descriptor instead.
+func (*ListBatchesRequest) Descriptor() ([]byte, []int) {
 	return file_task_sheet_v1_batch_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *ListBachesRequest) GetHasOpenTasks() bool {
+func (x *ListBatchesRequest) GetHasOpenTasks() bool {
 	if x != nil && x.HasOpenTasks != nil {
 		return *x.HasOpenTasks
 	}
 	return false
 }
 
-func (x *ListBachesRequest) GetHasClosedTasks() bool {
+func (x *ListBatchesRequest) GetHasClosedTasks() bool {
 	if x != nil && x.HasClosedTasks != nil {
 		return *x.HasClosedTasks
 	}
@@ -639,49 +639,50 @@ var File_task_sheet_v1_batch_proto protoreflect.FileDescriptor
 
 const file_task_sheet_v1_batch_proto_rawDesc = "" +
 	"\n" +
-	"\x19task-sheet/v1/batch.proto\x12\abatchpb\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/duration.proto\"\xdd\x01\n" +
+	"\x19task-sheet/v1/batch.proto\x12\n" +
+	"batchpb.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/duration.proto\"\xdd\x01\n" +
 	"\tBatchData\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x14\n" +
 	"\x05tasks\x18\x02 \x03(\tR\x05tasks\x126\n" +
 	"\x06window\x18\x03 \x01(\v2\x19.google.protobuf.DurationH\x00R\x06window\x88\x01\x01\x12O\n" +
 	"\x13time_delivery_start\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\x11timeDeliveryStart\x88\x01\x01B\t\n" +
 	"\a_windowB\x16\n" +
-	"\x14_time_delivery_start\"<\n" +
-	"\x12CreateBatchRequest\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.batchpb.BatchDataR\x04data\"=\n" +
-	"\x13CreateBatchResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.batchpb.BatchDataR\x04data\"!\n" +
+	"\x14_time_delivery_start\"?\n" +
+	"\x12CreateBatchRequest\x12)\n" +
+	"\x04data\x18\x01 \x01(\v2\x15.batchpb.v1.BatchDataR\x04data\"@\n" +
+	"\x13CreateBatchResponse\x12)\n" +
+	"\x04data\x18\x01 \x01(\v2\x15.batchpb.v1.BatchDataR\x04data\"!\n" +
 	"\x0fGetBatchRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\rR\x02id\":\n" +
-	"\x10GetBatchResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.batchpb.BatchDataR\x04data\"$\n" +
-	"\x12DeleteBatchRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\"=\n" +
-	"\x13DeleteBatchResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.batchpb.BatchDataR\x04data\"L\n" +
+	"\x10GetBatchResponse\x12)\n" +
+	"\x04data\x18\x01 \x01(\v2\x15.batchpb.v1.BatchDataR\x04data\"$\n" +
+	"\x12DeleteBatchRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\"@\n" +
+	"\x13DeleteBatchResponse\x12)\n" +
+	"\x04data\x18\x01 \x01(\v2\x15.batchpb.v1.BatchDataR\x04data\"O\n" +
 	"\x12UpdateBatchRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\rR\x02id\x12&\n" +
-	"\x04data\x18\x02 \x01(\v2\x12.batchpb.BatchDataR\x04data\"=\n" +
-	"\x13UpdateBatchResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.batchpb.BatchDataR\x04data\"\x95\x01\n" +
-	"\x11ListBachesRequest\x12)\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x12)\n" +
+	"\x04data\x18\x02 \x01(\v2\x15.batchpb.v1.BatchDataR\x04data\"@\n" +
+	"\x13UpdateBatchResponse\x12)\n" +
+	"\x04data\x18\x01 \x01(\v2\x15.batchpb.v1.BatchDataR\x04data\"\x96\x01\n" +
+	"\x12ListBatchesRequest\x12)\n" +
 	"\x0ehas_open_tasks\x18\x01 \x01(\bH\x00R\fhasOpenTasks\x88\x01\x01\x12-\n" +
 	"\x10has_closed_tasks\x18\x02 \x01(\bH\x01R\x0ehasClosedTasks\x88\x01\x01B\x11\n" +
 	"\x0f_has_open_tasksB\x13\n" +
-	"\x11_has_closed_tasks\"C\n" +
-	"\x13ListBatchesResponse\x12,\n" +
-	"\abatches\x18\x01 \x03(\v2\x12.batchpb.BatchDataR\abatches\"$\n" +
+	"\x11_has_closed_tasks\"F\n" +
+	"\x13ListBatchesResponse\x12/\n" +
+	"\abatches\x18\x01 \x03(\v2\x15.batchpb.v1.BatchDataR\abatches\"$\n" +
 	"\x12ReportBatchRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\rR\x02id\"=\n" +
-	"\x13ReportBatchResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.batchpb.BatchDataR\x04data2\xc0\x03\n" +
-	"\fBatchService\x12H\n" +
-	"\vCreateBatch\x12\x1b.batchpb.CreateBatchRequest\x1a\x1c.batchpb.CreateBatchResponse\x12?\n" +
-	"\bGetBatch\x12\x18.batchpb.GetBatchRequest\x1a\x19.batchpb.GetBatchResponse\x12G\n" +
-	"\vListBatches\x12\x1a.batchpb.ListBachesRequest\x1a\x1c.batchpb.ListBatchesResponse\x12H\n" +
-	"\vUpdateBatch\x12\x1b.batchpb.UpdateBatchRequest\x1a\x1c.batchpb.UpdateBatchResponse\x12H\n" +
-	"\vDeleteBatch\x12\x1b.batchpb.DeleteBatchRequest\x1a\x1c.batchpb.DeleteBatchResponse\x12H\n" +
-	"\vReportBatch\x12\x1b.batchpb.ReportBatchRequest\x1a\x1c.batchpb.ReportBatchResponseBDZBgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/batchpbb\x06proto3"
+	"\x02id\x18\x01 \x01(\rR\x02id\"@\n" +
+	"\x13ReportBatchResponse\x12)\n" +
+	"\x04data\x18\x01 \x01(\v2\x15.batchpb.v1.BatchDataR\x04data2\xe5\x03\n" +
+	"\fBatchService\x12N\n" +
+	"\vCreateBatch\x12\x1e.batchpb.v1.CreateBatchRequest\x1a\x1f.batchpb.v1.CreateBatchResponse\x12E\n" +
+	"\bGetBatch\x12\x1b.batchpb.v1.GetBatchRequest\x1a\x1c.batchpb.v1.GetBatchResponse\x12N\n" +
+	"\vListBatches\x12\x1e.batchpb.v1.ListBatchesRequest\x1a\x1f.batchpb.v1.ListBatchesResponse\x12N\n" +
+	"\vUpdateBatch\x12\x1e.batchpb.v1.UpdateBatchRequest\x1a\x1f.batchpb.v1.UpdateBatchResponse\x12N\n" +
+	"\vDeleteBatch\x12\x1e.batchpb.v1.DeleteBatchRequest\x1a\x1f.batchpb.v1.DeleteBatchResponse\x12N\n" +
+	"\vReportBatch\x12\x1e.batchpb.v1.ReportBatchRequest\x1a\x1f.batchpb.v1.ReportBatchResponseBDZBgithub.com/linkisgrim/auto-task-sheet/gen/go/task-sheet/v1/batchpbb\x06proto3"
 
 var (
 	file_task_sheet_v1_batch_proto_rawDescOnce sync.Once
@@ -697,45 +698,45 @@ func file_task_sheet_v1_batch_proto_rawDescGZIP() []byte {
 
 var file_task_sheet_v1_batch_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_task_sheet_v1_batch_proto_goTypes = []any{
-	(*BatchData)(nil),             // 0: batchpb.BatchData
-	(*CreateBatchRequest)(nil),    // 1: batchpb.CreateBatchRequest
-	(*CreateBatchResponse)(nil),   // 2: batchpb.CreateBatchResponse
-	(*GetBatchRequest)(nil),       // 3: batchpb.GetBatchRequest
-	(*GetBatchResponse)(nil),      // 4: batchpb.GetBatchResponse
-	(*DeleteBatchRequest)(nil),    // 5: batchpb.DeleteBatchRequest
-	(*DeleteBatchResponse)(nil),   // 6: batchpb.DeleteBatchResponse
-	(*UpdateBatchRequest)(nil),    // 7: batchpb.UpdateBatchRequest
-	(*UpdateBatchResponse)(nil),   // 8: batchpb.UpdateBatchResponse
-	(*ListBachesRequest)(nil),     // 9: batchpb.ListBachesRequest
-	(*ListBatchesResponse)(nil),   // 10: batchpb.ListBatchesResponse
-	(*ReportBatchRequest)(nil),    // 11: batchpb.ReportBatchRequest
-	(*ReportBatchResponse)(nil),   // 12: batchpb.ReportBatchResponse
+	(*BatchData)(nil),             // 0: batchpb.v1.BatchData
+	(*CreateBatchRequest)(nil),    // 1: batchpb.v1.CreateBatchRequest
+	(*CreateBatchResponse)(nil),   // 2: batchpb.v1.CreateBatchResponse
+	(*GetBatchRequest)(nil),       // 3: batchpb.v1.GetBatchRequest
+	(*GetBatchResponse)(nil),      // 4: batchpb.v1.GetBatchResponse
+	(*DeleteBatchRequest)(nil),    // 5: batchpb.v1.DeleteBatchRequest
+	(*DeleteBatchResponse)(nil),   // 6: batchpb.v1.DeleteBatchResponse
+	(*UpdateBatchRequest)(nil),    // 7: batchpb.v1.UpdateBatchRequest
+	(*UpdateBatchResponse)(nil),   // 8: batchpb.v1.UpdateBatchResponse
+	(*ListBatchesRequest)(nil),    // 9: batchpb.v1.ListBatchesRequest
+	(*ListBatchesResponse)(nil),   // 10: batchpb.v1.ListBatchesResponse
+	(*ReportBatchRequest)(nil),    // 11: batchpb.v1.ReportBatchRequest
+	(*ReportBatchResponse)(nil),   // 12: batchpb.v1.ReportBatchResponse
 	(*durationpb.Duration)(nil),   // 13: google.protobuf.Duration
 	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
 }
 var file_task_sheet_v1_batch_proto_depIdxs = []int32{
-	13, // 0: batchpb.BatchData.window:type_name -> google.protobuf.Duration
-	14, // 1: batchpb.BatchData.time_delivery_start:type_name -> google.protobuf.Timestamp
-	0,  // 2: batchpb.CreateBatchRequest.data:type_name -> batchpb.BatchData
-	0,  // 3: batchpb.CreateBatchResponse.data:type_name -> batchpb.BatchData
-	0,  // 4: batchpb.GetBatchResponse.data:type_name -> batchpb.BatchData
-	0,  // 5: batchpb.DeleteBatchResponse.data:type_name -> batchpb.BatchData
-	0,  // 6: batchpb.UpdateBatchRequest.data:type_name -> batchpb.BatchData
-	0,  // 7: batchpb.UpdateBatchResponse.data:type_name -> batchpb.BatchData
-	0,  // 8: batchpb.ListBatchesResponse.batches:type_name -> batchpb.BatchData
-	0,  // 9: batchpb.ReportBatchResponse.data:type_name -> batchpb.BatchData
-	1,  // 10: batchpb.BatchService.CreateBatch:input_type -> batchpb.CreateBatchRequest
-	3,  // 11: batchpb.BatchService.GetBatch:input_type -> batchpb.GetBatchRequest
-	9,  // 12: batchpb.BatchService.ListBatches:input_type -> batchpb.ListBachesRequest
-	7,  // 13: batchpb.BatchService.UpdateBatch:input_type -> batchpb.UpdateBatchRequest
-	5,  // 14: batchpb.BatchService.DeleteBatch:input_type -> batchpb.DeleteBatchRequest
-	11, // 15: batchpb.BatchService.ReportBatch:input_type -> batchpb.ReportBatchRequest
-	2,  // 16: batchpb.BatchService.CreateBatch:output_type -> batchpb.CreateBatchResponse
-	4,  // 17: batchpb.BatchService.GetBatch:output_type -> batchpb.GetBatchResponse
-	10, // 18: batchpb.BatchService.ListBatches:output_type -> batchpb.ListBatchesResponse
-	8,  // 19: batchpb.BatchService.UpdateBatch:output_type -> batchpb.UpdateBatchResponse
-	6,  // 20: batchpb.BatchService.DeleteBatch:output_type -> batchpb.DeleteBatchResponse
-	12, // 21: batchpb.BatchService.ReportBatch:output_type -> batchpb.ReportBatchResponse
+	13, // 0: batchpb.v1.BatchData.window:type_name -> google.protobuf.Duration
+	14, // 1: batchpb.v1.BatchData.time_delivery_start:type_name -> google.protobuf.Timestamp
+	0,  // 2: batchpb.v1.CreateBatchRequest.data:type_name -> batchpb.v1.BatchData
+	0,  // 3: batchpb.v1.CreateBatchResponse.data:type_name -> batchpb.v1.BatchData
+	0,  // 4: batchpb.v1.GetBatchResponse.data:type_name -> batchpb.v1.BatchData
+	0,  // 5: batchpb.v1.DeleteBatchResponse.data:type_name -> batchpb.v1.BatchData
+	0,  // 6: batchpb.v1.UpdateBatchRequest.data:type_name -> batchpb.v1.BatchData
+	0,  // 7: batchpb.v1.UpdateBatchResponse.data:type_name -> batchpb.v1.BatchData
+	0,  // 8: batchpb.v1.ListBatchesResponse.batches:type_name -> batchpb.v1.BatchData
+	0,  // 9: batchpb.v1.ReportBatchResponse.data:type_name -> batchpb.v1.BatchData
+	1,  // 10: batchpb.v1.BatchService.CreateBatch:input_type -> batchpb.v1.CreateBatchRequest
+	3,  // 11: batchpb.v1.BatchService.GetBatch:input_type -> batchpb.v1.GetBatchRequest
+	9,  // 12: batchpb.v1.BatchService.ListBatches:input_type -> batchpb.v1.ListBatchesRequest
+	7,  // 13: batchpb.v1.BatchService.UpdateBatch:input_type -> batchpb.v1.UpdateBatchRequest
+	5,  // 14: batchpb.v1.BatchService.DeleteBatch:input_type -> batchpb.v1.DeleteBatchRequest
+	11, // 15: batchpb.v1.BatchService.ReportBatch:input_type -> batchpb.v1.ReportBatchRequest
+	2,  // 16: batchpb.v1.BatchService.CreateBatch:output_type -> batchpb.v1.CreateBatchResponse
+	4,  // 17: batchpb.v1.BatchService.GetBatch:output_type -> batchpb.v1.GetBatchResponse
+	10, // 18: batchpb.v1.BatchService.ListBatches:output_type -> batchpb.v1.ListBatchesResponse
+	8,  // 19: batchpb.v1.BatchService.UpdateBatch:output_type -> batchpb.v1.UpdateBatchResponse
+	6,  // 20: batchpb.v1.BatchService.DeleteBatch:output_type -> batchpb.v1.DeleteBatchResponse
+	12, // 21: batchpb.v1.BatchService.ReportBatch:output_type -> batchpb.v1.ReportBatchResponse
 	16, // [16:22] is the sub-list for method output_type
 	10, // [10:16] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name

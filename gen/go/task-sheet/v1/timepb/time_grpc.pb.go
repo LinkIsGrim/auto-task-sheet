@@ -19,7 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TimeService_GetTime_FullMethodName = "/timepb.TimeService/GetTime"
+	TimeService_GetTime_FullMethodName = "/timepb.v1.TimeService/GetTime"
 )
 
 // TimeServiceClient is the client API for TimeService service.
@@ -108,7 +108,7 @@ func _TimeService_GetTime_Handler(srv interface{}, ctx context.Context, dec func
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var TimeService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "timepb.TimeService",
+	ServiceName: "timepb.v1.TimeService",
 	HandlerType: (*TimeServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

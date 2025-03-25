@@ -1,5 +1,5 @@
 /**
- * @fileoverview gRPC-Web generated client stub for timepb
+ * @fileoverview gRPC-Web generated client stub for timepb.v1
  * @enhanceable
  * @public
  */
@@ -40,7 +40,7 @@ export class TimeServiceClient {
   }
 
   methodDescriptorGetTime = new grpcWeb.MethodDescriptor(
-    '/timepb.TimeService/GetTime',
+    '/timepb.v1.TimeService/GetTime',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_time_pb.GetTimeRequest,
     task$sheet_v1_time_pb.GetTimeResponse,
@@ -68,7 +68,7 @@ export class TimeServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/timepb.TimeService/GetTime',
+          '/timepb.v1.TimeService/GetTime',
         request,
         metadata || {},
         this.methodDescriptorGetTime,
@@ -76,7 +76,7 @@ export class TimeServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/timepb.TimeService/GetTime',
+      '/timepb.v1.TimeService/GetTime',
     request,
     metadata || {},
     this.methodDescriptorGetTime);

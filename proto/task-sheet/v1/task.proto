@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package taskpb;
+package taskpb.v1;
 
 import "google/protobuf/timestamp.proto";
 

@@ -1,5 +1,5 @@
 /**
- * @fileoverview gRPC-Web generated client stub for batchpb
+ * @fileoverview gRPC-Web generated client stub for batchpb.v1
  * @enhanceable
  * @public
  */
@@ -40,7 +40,7 @@ export class BatchServiceClient {
   }
 
   methodDescriptorCreateBatch = new grpcWeb.MethodDescriptor(
-    '/batchpb.BatchService/CreateBatch',
+    '/batchpb.v1.BatchService/CreateBatch',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_batch_pb.CreateBatchRequest,
     task$sheet_v1_batch_pb.CreateBatchResponse,
@@ -68,7 +68,7 @@ export class BatchServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/batchpb.BatchService/CreateBatch',
+          '/batchpb.v1.BatchService/CreateBatch',
         request,
         metadata || {},
         this.methodDescriptorCreateBatch,
@@ -76,14 +76,14 @@ export class BatchServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/batchpb.BatchService/CreateBatch',
+      '/batchpb.v1.BatchService/CreateBatch',
     request,
     metadata || {},
     this.methodDescriptorCreateBatch);
   }
 
   methodDescriptorGetBatch = new grpcWeb.MethodDescriptor(
-    '/batchpb.BatchService/GetBatch',
+    '/batchpb.v1.BatchService/GetBatch',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_batch_pb.GetBatchRequest,
     task$sheet_v1_batch_pb.GetBatchResponse,
@@ -111,7 +111,7 @@ export class BatchServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/batchpb.BatchService/GetBatch',
+          '/batchpb.v1.BatchService/GetBatch',
         request,
         metadata || {},
         this.methodDescriptorGetBatch,
@@ -119,42 +119,42 @@ export class BatchServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/batchpb.BatchService/GetBatch',
+      '/batchpb.v1.BatchService/GetBatch',
     request,
     metadata || {},
     this.methodDescriptorGetBatch);
   }
 
   methodDescriptorListBatches = new grpcWeb.MethodDescriptor(
-    '/batchpb.BatchService/ListBatches',
+    '/batchpb.v1.BatchService/ListBatches',
     grpcWeb.MethodType.UNARY,
-    task$sheet_v1_batch_pb.ListBachesRequest,
+    task$sheet_v1_batch_pb.ListBatchesRequest,
     task$sheet_v1_batch_pb.ListBatchesResponse,
-    (request: task$sheet_v1_batch_pb.ListBachesRequest) => {
+    (request: task$sheet_v1_batch_pb.ListBatchesRequest) => {
       return request.serializeBinary();
     },
     task$sheet_v1_batch_pb.ListBatchesResponse.deserializeBinary
   );
 
   listBatches(
-    request: task$sheet_v1_batch_pb.ListBachesRequest,
+    request: task$sheet_v1_batch_pb.ListBatchesRequest,
     metadata?: grpcWeb.Metadata | null): Promise<task$sheet_v1_batch_pb.ListBatchesResponse>;
 
   listBatches(
-    request: task$sheet_v1_batch_pb.ListBachesRequest,
+    request: task$sheet_v1_batch_pb.ListBatchesRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
                response: task$sheet_v1_batch_pb.ListBatchesResponse) => void): grpcWeb.ClientReadableStream<task$sheet_v1_batch_pb.ListBatchesResponse>;
 
   listBatches(
-    request: task$sheet_v1_batch_pb.ListBachesRequest,
+    request: task$sheet_v1_batch_pb.ListBatchesRequest,
     metadata?: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
                response: task$sheet_v1_batch_pb.ListBatchesResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/batchpb.BatchService/ListBatches',
+          '/batchpb.v1.BatchService/ListBatches',
         request,
         metadata || {},
         this.methodDescriptorListBatches,
@@ -162,14 +162,14 @@ export class BatchServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/batchpb.BatchService/ListBatches',
+      '/batchpb.v1.BatchService/ListBatches',
     request,
     metadata || {},
     this.methodDescriptorListBatches);
   }
 
   methodDescriptorUpdateBatch = new grpcWeb.MethodDescriptor(
-    '/batchpb.BatchService/UpdateBatch',
+    '/batchpb.v1.BatchService/UpdateBatch',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_batch_pb.UpdateBatchRequest,
     task$sheet_v1_batch_pb.UpdateBatchResponse,
@@ -197,7 +197,7 @@ export class BatchServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/batchpb.BatchService/UpdateBatch',
+          '/batchpb.v1.BatchService/UpdateBatch',
         request,
         metadata || {},
         this.methodDescriptorUpdateBatch,
@@ -205,14 +205,14 @@ export class BatchServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/batchpb.BatchService/UpdateBatch',
+      '/batchpb.v1.BatchService/UpdateBatch',
     request,
     metadata || {},
     this.methodDescriptorUpdateBatch);
   }
 
   methodDescriptorDeleteBatch = new grpcWeb.MethodDescriptor(
-    '/batchpb.BatchService/DeleteBatch',
+    '/batchpb.v1.BatchService/DeleteBatch',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_batch_pb.DeleteBatchRequest,
     task$sheet_v1_batch_pb.DeleteBatchResponse,
@@ -240,7 +240,7 @@ export class BatchServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/batchpb.BatchService/DeleteBatch',
+          '/batchpb.v1.BatchService/DeleteBatch',
         request,
         metadata || {},
         this.methodDescriptorDeleteBatch,
@@ -248,14 +248,14 @@ export class BatchServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/batchpb.BatchService/DeleteBatch',
+      '/batchpb.v1.BatchService/DeleteBatch',
     request,
     metadata || {},
     this.methodDescriptorDeleteBatch);
   }
 
   methodDescriptorReportBatch = new grpcWeb.MethodDescriptor(
-    '/batchpb.BatchService/ReportBatch',
+    '/batchpb.v1.BatchService/ReportBatch',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_batch_pb.ReportBatchRequest,
     task$sheet_v1_batch_pb.ReportBatchResponse,
@@ -283,7 +283,7 @@ export class BatchServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/batchpb.BatchService/ReportBatch',
+          '/batchpb.v1.BatchService/ReportBatch',
         request,
         metadata || {},
         this.methodDescriptorReportBatch,
@@ -291,7 +291,7 @@ export class BatchServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/batchpb.BatchService/ReportBatch',
+      '/batchpb.v1.BatchService/ReportBatch',
     request,
     metadata || {},
     this.methodDescriptorReportBatch);

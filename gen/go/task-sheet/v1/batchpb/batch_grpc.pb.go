@@ -19,12 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	BatchService_CreateBatch_FullMethodName = "/batchpb.BatchService/CreateBatch"
-	BatchService_GetBatch_FullMethodName    = "/batchpb.BatchService/GetBatch"
-	BatchService_ListBatches_FullMethodName = "/batchpb.BatchService/ListBatches"
-	BatchService_UpdateBatch_FullMethodName = "/batchpb.BatchService/UpdateBatch"
-	BatchService_DeleteBatch_FullMethodName = "/batchpb.BatchService/DeleteBatch"
-	BatchService_ReportBatch_FullMethodName = "/batchpb.BatchService/ReportBatch"
+	BatchService_CreateBatch_FullMethodName = "/batchpb.v1.BatchService/CreateBatch"
+	BatchService_GetBatch_FullMethodName    = "/batchpb.v1.BatchService/GetBatch"
+	BatchService_ListBatches_FullMethodName = "/batchpb.v1.BatchService/ListBatches"
+	BatchService_UpdateBatch_FullMethodName = "/batchpb.v1.BatchService/UpdateBatch"
+	BatchService_DeleteBatch_FullMethodName = "/batchpb.v1.BatchService/DeleteBatch"
+	BatchService_ReportBatch_FullMethodName = "/batchpb.v1.BatchService/ReportBatch"
 )
 
 // BatchServiceClient is the client API for BatchService service.
@@ -33,7 +33,7 @@ const (
 type BatchServiceClient interface {
 	CreateBatch(ctx context.Context, in *CreateBatchRequest, opts ...grpc.CallOption) (*CreateBatchResponse, error)
 	GetBatch(ctx context.Context, in *GetBatchRequest, opts ...grpc.CallOption) (*GetBatchResponse, error)
-	ListBatches(ctx context.Context, in *ListBachesRequest, opts ...grpc.CallOption) (*ListBatchesResponse, error)
+	ListBatches(ctx context.Context, in *ListBatchesRequest, opts ...grpc.CallOption) (*ListBatchesResponse, error)
 	UpdateBatch(ctx context.Context, in *UpdateBatchRequest, opts ...grpc.CallOption) (*UpdateBatchResponse, error)
 	DeleteBatch(ctx context.Context, in *DeleteBatchRequest, opts ...grpc.CallOption) (*DeleteBatchResponse, error)
 	ReportBatch(ctx context.Context, in *ReportBatchRequest, opts ...grpc.CallOption) (*ReportBatchResponse, error)
@@ -67,7 +67,7 @@ func (c *batchServiceClient) GetBatch(ctx context.Context, in *GetBatchRequest, 
 	return out, nil
 }
 
-func (c *batchServiceClient) ListBatches(ctx context.Context, in *ListBachesRequest, opts ...grpc.CallOption) (*ListBatchesResponse, error) {
+func (c *batchServiceClient) ListBatches(ctx context.Context, in *ListBatchesRequest, opts ...grpc.CallOption) (*ListBatchesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListBatchesResponse)
 	err := c.cc.Invoke(ctx, BatchService_ListBatches_FullMethodName, in, out, cOpts...)
@@ -113,7 +113,7 @@ func (c *batchServiceClient) ReportBatch(ctx context.Context, in *ReportBatchReq
 type BatchServiceServer interface {
 	CreateBatch(context.Context, *CreateBatchRequest) (*CreateBatchResponse, error)
 	GetBatch(context.Context, *GetBatchRequest) (*GetBatchResponse, error)
-	ListBatches(context.Context, *ListBachesRequest) (*ListBatchesResponse, error)
+	ListBatches(context.Context, *ListBatchesRequest) (*ListBatchesResponse, error)
 	UpdateBatch(context.Context, *UpdateBatchRequest) (*UpdateBatchResponse, error)
 	DeleteBatch(context.Context, *DeleteBatchRequest) (*DeleteBatchResponse, error)
 	ReportBatch(context.Context, *ReportBatchRequest) (*ReportBatchResponse, error)
@@ -133,7 +133,7 @@ func (UnimplementedBatchServiceServer) CreateBatch(context.Context, *CreateBatch
 func (UnimplementedBatchServiceServer) GetBatch(context.Context, *GetBatchRequest) (*GetBatchResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetBatch not implemented")
 }
-func (UnimplementedBatchServiceServer) ListBatches(context.Context, *ListBachesRequest) (*ListBatchesResponse, error) {
+func (UnimplementedBatchServiceServer) ListBatches(context.Context, *ListBatchesRequest) (*ListBatchesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListBatches not implemented")
 }
 func (UnimplementedBatchServiceServer) UpdateBatch(context.Context, *UpdateBatchRequest) (*UpdateBatchResponse, error) {
@@ -203,7 +203,7 @@ func _BatchService_GetBatch_Handler(srv interface{}, ctx context.Context, dec fu
 }
 
 func _BatchService_ListBatches_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListBachesRequest)
+	in := new(ListBatchesRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -215,7 +215,7 @@ func _BatchService_ListBatches_Handler(srv interface{}, ctx context.Context, dec
 		FullMethod: BatchService_ListBatches_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(BatchServiceServer).ListBatches(ctx, req.(*ListBachesRequest))
+		return srv.(BatchServiceServer).ListBatches(ctx, req.(*ListBatchesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -278,7 +278,7 @@ func _BatchService_ReportBatch_Handler(srv interface{}, ctx context.Context, dec
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var BatchService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "batchpb.BatchService",
+	ServiceName: "batchpb.v1.BatchService",
 	HandlerType: (*BatchServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

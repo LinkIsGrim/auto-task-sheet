@@ -19,11 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TaskService_CreateTask_FullMethodName = "/taskpb.TaskService/CreateTask"
-	TaskService_DeleteTask_FullMethodName = "/taskpb.TaskService/DeleteTask"
-	TaskService_GetTask_FullMethodName    = "/taskpb.TaskService/GetTask"
-	TaskService_ListTasks_FullMethodName  = "/taskpb.TaskService/ListTasks"
-	TaskService_UpdateTask_FullMethodName = "/taskpb.TaskService/UpdateTask"
+	TaskService_CreateTask_FullMethodName = "/taskpb.v1.TaskService/CreateTask"
+	TaskService_DeleteTask_FullMethodName = "/taskpb.v1.TaskService/DeleteTask"
+	TaskService_GetTask_FullMethodName    = "/taskpb.v1.TaskService/GetTask"
+	TaskService_ListTasks_FullMethodName  = "/taskpb.v1.TaskService/ListTasks"
+	TaskService_UpdateTask_FullMethodName = "/taskpb.v1.TaskService/UpdateTask"
 )
 
 // TaskServiceClient is the client API for TaskService service.
@@ -244,7 +244,7 @@ func _TaskService_UpdateTask_Handler(srv interface{}, ctx context.Context, dec f
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var TaskService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "taskpb.TaskService",
+	ServiceName: "taskpb.v1.TaskService",
 	HandlerType: (*TaskServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

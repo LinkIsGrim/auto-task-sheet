@@ -1,5 +1,5 @@
 /**
- * @fileoverview gRPC-Web generated client stub for taskpb
+ * @fileoverview gRPC-Web generated client stub for taskpb.v1
  * @enhanceable
  * @public
  */
@@ -40,7 +40,7 @@ export class TaskServiceClient {
   }
 
   methodDescriptorCreateTask = new grpcWeb.MethodDescriptor(
-    '/taskpb.TaskService/CreateTask',
+    '/taskpb.v1.TaskService/CreateTask',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_task_pb.CreateTaskRequest,
     task$sheet_v1_task_pb.CreateTaskResponse,
@@ -68,7 +68,7 @@ export class TaskServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/taskpb.TaskService/CreateTask',
+          '/taskpb.v1.TaskService/CreateTask',
         request,
         metadata || {},
         this.methodDescriptorCreateTask,
@@ -76,14 +76,14 @@ export class TaskServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/taskpb.TaskService/CreateTask',
+      '/taskpb.v1.TaskService/CreateTask',
     request,
     metadata || {},
     this.methodDescriptorCreateTask);
   }
 
   methodDescriptorDeleteTask = new grpcWeb.MethodDescriptor(
-    '/taskpb.TaskService/DeleteTask',
+    '/taskpb.v1.TaskService/DeleteTask',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_task_pb.DeleteTaskRequest,
     task$sheet_v1_task_pb.DeleteTaskResponse,
@@ -111,7 +111,7 @@ export class TaskServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/taskpb.TaskService/DeleteTask',
+          '/taskpb.v1.TaskService/DeleteTask',
         request,
         metadata || {},
         this.methodDescriptorDeleteTask,
@@ -119,14 +119,14 @@ export class TaskServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/taskpb.TaskService/DeleteTask',
+      '/taskpb.v1.TaskService/DeleteTask',
     request,
     metadata || {},
     this.methodDescriptorDeleteTask);
   }
 
   methodDescriptorGetTask = new grpcWeb.MethodDescriptor(
-    '/taskpb.TaskService/GetTask',
+    '/taskpb.v1.TaskService/GetTask',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_task_pb.GetTaskRequest,
     task$sheet_v1_task_pb.GetTaskResponse,
@@ -154,7 +154,7 @@ export class TaskServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/taskpb.TaskService/GetTask',
+          '/taskpb.v1.TaskService/GetTask',
         request,
         metadata || {},
         this.methodDescriptorGetTask,
@@ -162,14 +162,14 @@ export class TaskServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/taskpb.TaskService/GetTask',
+      '/taskpb.v1.TaskService/GetTask',
     request,
     metadata || {},
     this.methodDescriptorGetTask);
   }
 
   methodDescriptorListTasks = new grpcWeb.MethodDescriptor(
-    '/taskpb.TaskService/ListTasks',
+    '/taskpb.v1.TaskService/ListTasks',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_task_pb.ListTasksRequest,
     task$sheet_v1_task_pb.ListTasksResponse,
@@ -197,7 +197,7 @@ export class TaskServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/taskpb.TaskService/ListTasks',
+          '/taskpb.v1.TaskService/ListTasks',
         request,
         metadata || {},
         this.methodDescriptorListTasks,
@@ -205,14 +205,14 @@ export class TaskServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/taskpb.TaskService/ListTasks',
+      '/taskpb.v1.TaskService/ListTasks',
     request,
     metadata || {},
     this.methodDescriptorListTasks);
   }
 
   methodDescriptorUpdateTask = new grpcWeb.MethodDescriptor(
-    '/taskpb.TaskService/UpdateTask',
+    '/taskpb.v1.TaskService/UpdateTask',
     grpcWeb.MethodType.UNARY,
     task$sheet_v1_task_pb.UpdateTaskRequest,
     task$sheet_v1_task_pb.UpdateTaskResponse,
@@ -240,7 +240,7 @@ export class TaskServiceClient {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/taskpb.TaskService/UpdateTask',
+          '/taskpb.v1.TaskService/UpdateTask',
         request,
         metadata || {},
         this.methodDescriptorUpdateTask,
@@ -248,7 +248,7 @@ export class TaskServiceClient {
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/taskpb.TaskService/UpdateTask',
+      '/taskpb.v1.TaskService/UpdateTask',
     request,
     metadata || {},
     this.methodDescriptorUpdateTask);
