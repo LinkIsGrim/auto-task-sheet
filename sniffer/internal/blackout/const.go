@@ -20,7 +20,38 @@ var Gincana = sniffer.Gincana{
 		},
 		MockPath: "testdata/blackout/mock_table.html",
 	},
-	Sniffers:        []*sniffer.Sniffer{},
+	Sniffers: []*sniffer.Sniffer{
+		sniffer.NewSniffer(
+			"Artística",
+			FromCategory(FilterArt),
+			FromCategory(FilterBuilding),
+		),
+
+		sniffer.NewSniffer(
+			"Mídias",
+			FromCategory(FilterMedia),
+		),
+
+		sniffer.NewSniffer(
+			"Charadas",
+			FromCategory(FilterLogic),
+		),
+
+		sniffer.NewSniffer(
+			"Diversas",
+			FromCategory(FilterMisc),
+		),
+
+		sniffer.NewSniffer(
+			"Esportiva",
+			FromCategory(FilterSports),
+		),
+
+		sniffer.NewSniffer(
+			"Rua",
+			FromCategory(FilterStreet),
+		),
+	},
 	PollingPeriod:   60 * time.Second,
 	PollingInterval: 3 * time.Second,
 	Mock:            false,

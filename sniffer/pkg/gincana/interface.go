@@ -10,6 +10,8 @@ type Task interface {
 	GetFilePath() string
 	WithCategory(string) Task
 	Exists() bool
+	ToJSON() (TaskJSON, error)
+	GetBatch() string
 }
 
 type TaskList interface {

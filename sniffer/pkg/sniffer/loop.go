@@ -3,8 +3,10 @@ package sniffer
 import (
 	"fmt"
 	"log/slog"
+	"path"
 
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/vikunja"
 
 	"github.com/gen2brain/beeep"
 )
@@ -30,9 +32,16 @@ func (s *Sniffer) scan(g *Gincana) {
 		}
 
 		slog.Info("found new task", "num", task.GetNumber(), "link", task.GetLink())
-		s.found <- task
+		s.found <- task.WithCategory(s.category)
 	}
 	close(s.found)
+}
+
+func saveJSON(task gincana.Task) {
+	taskJson, _ := task.ToJSON()
+	slog.Debug("attempting to save json", "task", taskJson)
+	taskJson.Save(path.Dir(task.GetFilePath()) + "/task.json")
+	vikunja.TaskChan <- &taskJson
 }
 
 func (s *Sniffer) parse(task gincana.Task) {
@@ -48,13 +57,12 @@ func (s *Sniffer) parse(task gincana.Task) {
 }
 
 func notify(task gincana.Task) {
-	fmt.Println(task)
-
 	beeep.Alert(
 		fmt.Sprintf("Nova Tarefa - %s", task.GetNumber()),
 		task.String(),
 		"",
 	)
+	go saveJSON(task)
 }
 
 func (s *Sniffer) Run(g *Gincana) {

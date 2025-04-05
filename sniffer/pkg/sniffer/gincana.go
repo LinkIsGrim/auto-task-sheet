@@ -48,7 +48,7 @@ func (g *Gincana) Scan() {
 		counter := 0
 		for range time.Tick(g.PollingInterval) {
 			sniffer := g.Sniffers[counter]
-			slog.Info("sniffing", "gincana", g.DisplayName, "time", time.Now().Format(time.RFC3339), "category", sniffer.category)
+			slog.Debug("sniffing", "gincana", g.DisplayName, "time", time.Now().Format(time.RFC3339), "category", sniffer.category)
 			sniffer.Run(g)
 			ticker.Reset(g.PollingPeriod)
 			counter++

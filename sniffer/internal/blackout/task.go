@@ -7,12 +7,16 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
+	"regexp"
+	"time"
 
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
 
 	"github.com/go-rod/rod"
 	"golang.org/x/net/html"
 )
+
+var BatchRegex = regexp.MustCompile(`Lote (\d)`)
 
 type BlackoutTask struct {
 	UUID         string
@@ -24,6 +28,7 @@ type BlackoutTask struct {
 	PostDate     string
 	ScoringInfo  string
 	DeliveryInfo string
+	Batch        string
 	Data         []byte
 }
 
@@ -118,6 +123,34 @@ func (t *BlackoutTask) Parse(data []byte) (gincana.Task, error) {
 	t.DeliveryInfo = tokenizer.deliveryInfo
 
 	return t, nil
+}
+
+func (t *BlackoutTask) ToJSON() (gincana.TaskJSON, error) {
+	slog.Debug("serializing task", "num", t.Number)
+	return gincana.TaskJSON{
+		Link:             t.Link,
+		Number:           t.Number,
+		Title:            t.Title,
+		LastUUID:         t.UUID,
+		Sector:           t.Category,
+		LastUpdated:      time.Now(),
+		Batch:            t.GetBatch(),
+		BoardDescription: t.String(),
+	}, nil
+}
+
+func (t *BlackoutTask) GetBatch() string {
+	if t.Batch == "" {
+		batchMatches := BatchRegex.FindStringSubmatch(t.DeliveryInfo)
+
+		if len(batchMatches) == 0 {
+			t.Batch = "0"
+		} else {
+			t.Batch = batchMatches[0]
+		}
+	}
+
+	return t.Batch
 }
 
 type taskInfoParser struct {
