@@ -53,7 +53,7 @@ var Gincana = sniffer.Gincana{
 			FromCategory(FilterStreet),
 		),
 	},
-	PollingPeriod:   60 * time.Second,
+	PollingPeriod:   2 * time.Minute,
 	PollingInterval: 3 * time.Second,
 	Mock:            false,
 }
