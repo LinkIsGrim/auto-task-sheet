@@ -1,0 +1,93 @@
+[
+    {
+        "category": "artistica - todas",
+        "sniffer_name": "Artística",
+        "chat_id": 	-4620507082,
+        "batched": 2
+    }, {
+        "category": "artistica - lote",
+        "sniffer_name": "Artística",
+        "chat_id": -4730262703,
+        "batched": 1
+    }, {
+        "category": "artistica - fora de lote",
+        "sniffer_name": "Artística",
+        "chat_id": -4608523164,
+        "batched": 0
+    }, {
+        "category": "charadas - todas",
+        "sniffer_name": "Charadas",
+        "chat_id": -4754919494,
+        "batched": 2
+    }, {
+        "category": "charadas - lote",
+        "sniffer_name": "Charadas",
+        "chat_id": -4795239557,
+        "batched": 1
+    }, {
+        "category": "charadas - fora de lote",
+        "sniffer_name": "Charadas",
+        "chat_id": -4706615687,
+        "batched": 0
+    }, {
+        "category": "midia - todas",
+        "sniffer_name": "Mídias",
+        "chat_id": -4635324345,
+        "batched": 2
+    }, {
+        "category": "midia - lote",
+        "sniffer_name": "Mídias",
+        "chat_id": -4662205115,
+        "batched": 1
+    }, {
+        "category": "midia - fora de lote",
+        "sniffer_name": "Mídias",
+        "chat_id": -4667951938,
+        "batched": 0
+    }, {
+        "category": "diversas - todas",
+        "sniffer_name": "Diversas",
+        "chat_id": -4701326744,
+        "batched": 2
+    }, {
+        "category": "diversas - lote",
+        "sniffer_name": "Diversas",
+        "chat_id": -4702703552,
+        "batched": 1
+    }, {
+        "category": "diversas - fora de lote",
+        "sniffer_name": "Diversas",
+        "chat_id": -4648729029,
+        "batched": 0
+    }, {
+        "category": "rua - todas",
+        "sniffer_name": "Rua",
+        "chat_id": -4718384356,
+        "batched": 2
+    }, {
+        "category": "rua - lote",
+        "sniffer_name": "Rua",
+        "chat_id": -4767480944,
+        "batched": 1
+    }, {
+        "category": "rua - fora de lote",
+        "sniffer_name": "Rua",
+        "chat_id": -4621686678,
+        "batched": 0
+    }, {
+        "category": "esportiva - todas",
+        "sniffer_name": "Esportivas",
+        "chat_id": -4668949229,
+        "batched": 2
+    }, {
+        "category": "esportiva - lote",
+        "sniffer_name": "Esportivas",
+        "chat_id": -4652160673,
+        "batched": 1
+    }, {
+        "category": "esportiva - fora de lote",
+        "sniffer_name": "Esportivas",
+        "chat_id": -4697701670,
+        "batched": 0
+    }
+]

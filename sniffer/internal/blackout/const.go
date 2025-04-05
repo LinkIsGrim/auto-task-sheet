@@ -39,6 +39,7 @@ var Gincana = sniffer.Gincana{
 
 		sniffer.NewSniffer(
 			"Diversas",
+			FromCategory(FilterAlt),
 			FromCategory(FilterMisc),
 		),
 

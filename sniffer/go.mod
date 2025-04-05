@@ -5,6 +5,7 @@ go 1.23.6
 require (
 	github.com/gen2brain/beeep v0.0.0-20240516210008-9c006672e7f4
 	github.com/go-rod/rod v0.116.2
+	github.com/go-telegram-bot-api/telegram-bot-api/v5 v5.5.1
 	golang.org/x/net v0.37.0
 )
 

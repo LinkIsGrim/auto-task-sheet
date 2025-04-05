@@ -6,6 +6,7 @@ import (
 	"path"
 
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/telegram"
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/vikunja"
 
 	"github.com/gen2brain/beeep"
@@ -42,6 +43,7 @@ func saveJSON(task gincana.Task) {
 	slog.Debug("attempting to save json", "task", taskJson)
 	taskJson.Save(path.Dir(task.GetFilePath()) + "/task.json")
 	vikunja.TaskChan <- &taskJson
+	telegram.TaskChan <- &taskJson
 }
 
 func (s *Sniffer) parse(task gincana.Task) {
