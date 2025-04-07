@@ -7,11 +7,11 @@ import (
 
 	tBot "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/watcher"
 )
 
 var (
-	TaskChan = make(chan *gincana.TaskJSON)
-	Bot      *tBot.BotAPI
+	Bot *tBot.BotAPI
 )
 
 const telegram_API_key = "7776092712:AAHSm_uQ8cfOsoMhCAa7g2GSzCu_xZAgwh4"
@@ -63,7 +63,7 @@ func init() {
 	Bot = bot
 }
 
-func sendTaskMessage(t *gincana.TaskJSON) {
+func sendTaskMessage(t *gincana.TaskJSON) error {
 	var sendBatchedID int64
 	receiver := Receivers[t.Sector]
 
@@ -79,7 +79,7 @@ func sendTaskMessage(t *gincana.TaskJSON) {
 	_, err := Bot.Send(sendMsgCfg)
 	if err != nil {
 		slog.Error("failed to send message to all group", "num", t.Number, "err", err.Error())
-		return
+		return err
 	}
 
 	sendMsgCfg.ChatID = sendBatchedID
@@ -87,12 +87,19 @@ func sendTaskMessage(t *gincana.TaskJSON) {
 	_, err = Bot.Send(sendMsgCfg)
 	if err != nil {
 		slog.Error("failed to send message to batched group", "num", t.Number, "err", err.Error())
-		return
+		return err
 	}
+
+	return nil
 }
 
 func Run() {
-	for t := range TaskChan {
-		go sendTaskMessage(t)
+	for t := range watcher.NotifyChan {
+		slog.Info("Telegram: received task", "num", t.Number)
+		err := sendTaskMessage(t)
+		if err != nil {
+			slog.Error("Telegram: failed to send task", "num", t.Number, "err", err.Error())
+		}
+		watcher.UpdateLastRead("tasks/" + t.Number + "/task.json")
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/watcher"
 	"golang.org/x/net/html/charset"
 )
 
@@ -63,7 +64,6 @@ func getJWTAuth(username, password string) string {
 }
 
 var (
-	TaskChan          = make(chan *gincana.TaskJSON)
 	BatchProjectIDMap = map[string]string{
 		"0": "6", //ForaDeLote
 		"1": "3", //Lote1
@@ -80,7 +80,7 @@ var (
 	}
 )
 
-func postTask(t *gincana.TaskJSON) (taskId int) {
+func postTask(t *gincana.TaskJSON) (taskId int, err error) {
 	// Prepare form data
 	description := strings.ReplaceAll(t.BoardDescription, "\n", "<br>")
 	description = strings.ReplaceAll(description, `"`, `\"`)
@@ -106,7 +106,7 @@ func postTask(t *gincana.TaskJSON) (taskId int) {
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		slog.Error("error posting task", "num", t.Number, "err", err.Error())
-		return
+		return -1, err
 	}
 	defer res.Body.Close()
 
@@ -114,20 +114,20 @@ func postTask(t *gincana.TaskJSON) (taskId int) {
 	reader, err := charset.NewReader(res.Body, res.Header.Get("Content-Type"))
 	if err != nil {
 		slog.Error("failed to create charset reader", "err", err.Error())
-		return
+		return -1, err
 	}
 
 	// Read the response
 	body, err := io.ReadAll(reader)
 	if err != nil {
 		slog.Error("failed to read response", "err", err.Error())
-		return
+		return -1, err
 	}
 
 	var postedTask task
 	_ = json.Unmarshal(body, &postedTask)
 
-	return postedTask.Id
+	return postedTask.Id, nil
 }
 
 func setTaskLabels(t *gincana.TaskJSON, vTaskID int) {
@@ -150,14 +150,18 @@ func setTaskLabels(t *gincana.TaskJSON, vTaskID int) {
 
 	body, _ := io.ReadAll(res.Body)
 
-	slog.Info("Poster: got response from label set", "res", string(body))
+	slog.Debug("Poster: got response from label set", "res", string(body))
 }
 
 func Run() {
-	for t := range TaskChan {
-		slog.Debug("Poster: posting task", "num", t.Number)
-		posted_id := postTask(t)
+	for t := range watcher.PostChan {
+		slog.Info("Poster: received task", "num", t.Number)
+		posted_id, err := postTask(t)
+		if err != nil {
+			slog.Error("Posted: failed to post task", "num", t.Number, "err", err.Error())
+			continue
+		}
 		setTaskLabels(t, posted_id)
-		slog.Info("Poster: posted task", "num", t.Number, "id", posted_id)
+		watcher.UpdateLastPosted("tasks/" + t.Number + "/task.json")
 	}
 }

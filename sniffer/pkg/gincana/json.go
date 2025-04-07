@@ -40,6 +40,7 @@ type TaskJSON struct {
 	LastUUID         string    `json:"last_uuid"`
 	LastUpdated      time.Time `json:"last_updated"`
 	LastRead         time.Time `json:"last_read"`
+	LastPosted       time.Time `json:"last_posted"`
 	Revisions        Set       `json:"revisions"` // as close to a set as we'll get
 	BoardDescription string    `json:"description"`
 	Batch            string
