@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	vikunja_host         = "http://34.95.155.195:3456/api/v1"
+	vikunja_host         = "http://34.95.178.46:3456/api/v1"
 	vikunja_content_type = "application/json"
 )
 
