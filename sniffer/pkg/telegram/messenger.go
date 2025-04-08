@@ -99,6 +99,7 @@ func Run() {
 		err := sendTaskMessage(t)
 		if err != nil {
 			slog.Error("Telegram: failed to send task", "num", t.Number, "err", err.Error())
+			continue
 		}
 		watcher.UpdateLastRead("tasks/" + t.Number + "/task.json")
 	}
