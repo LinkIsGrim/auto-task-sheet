@@ -33,9 +33,16 @@ type BlackoutTask struct {
 }
 
 func (t *BlackoutTask) SavePDF(filepath string) error {
-	slog.Info("saving task", "num", t.Number, "path", filepath)
+	slog.Info("saving task as PDF", "num", t.Number, "path", filepath)
 	rod.New().MustConnect().MustPage(t.Link).MustWaitLoad().MustPDF(filepath)
-	slog.Info("saved task", "num", t.Number, "path", filepath)
+	slog.Info("saved task as PDF", "num", t.Number, "path", filepath)
+	return nil
+}
+
+func (t *BlackoutTask) SavePNG(filepath string) error {
+	slog.Info("saving task as PNG", "num", t.Number, "path", filepath)
+	rod.New().MustConnect().MustPage(t.Link).MustWaitLoad().MustScreenshot(filepath)
+	slog.Info("saved task as PNG", "num", t.Number, "path", filepath)
 	return nil
 }
 
@@ -72,7 +79,7 @@ func (t *BlackoutTask) WithCategory(c string) gincana.Task {
 }
 
 func (t *BlackoutTask) Exists() bool {
-	_, err := os.Stat(t.GetFilePath())
+	_, err := os.Stat(t.GetFilePath("pdf"))
 
 	return !errors.Is(err, fs.ErrNotExist)
 }
@@ -84,8 +91,8 @@ func (t *BlackoutTask) GetData() []byte {
 	return t.Data
 }
 
-func (t *BlackoutTask) GetFilePath() string {
-	return "tasks/" + t.Number + "/" + t.UUID + ".pdf"
+func (t *BlackoutTask) GetFilePath(extension string) string {
+	return "tasks/" + t.Number + "/" + t.UUID + "." + extension
 }
 
 func (t *BlackoutTask) GetLink() string {

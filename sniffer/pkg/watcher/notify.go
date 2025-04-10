@@ -9,10 +9,44 @@ import (
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
 )
 
-var NotifyChan = make(chan *gincana.TaskJSON)
-var PostChan = make(chan *gincana.TaskJSON)
+type notificationService struct {
+	name string
+	c    chan *gincana.TaskJSON
+}
 
-func parseTask(t *gincana.TaskJSON) (shouldNotify, shouldPost bool) {
+type postService struct {
+	name string
+	c    chan *gincana.TaskJSON
+}
+
+var (
+	notifyChans = []*notificationService{}
+	postChans   = []*postService{}
+)
+
+func RegisterNotificationService(name string) chan *gincana.TaskJSON {
+	slog.Info("Watcher: registering notification service", "name", name)
+	service := &notificationService{
+		name: name,
+		c:    make(chan *gincana.TaskJSON),
+	}
+
+	notifyChans = append(notifyChans, service)
+	return service.c
+}
+
+func RegisterPostService(name string) chan *gincana.TaskJSON {
+	slog.Info("Watcher: registering posting service", "name", name)
+	service := &postService{
+		name: name,
+		c:    make(chan *gincana.TaskJSON),
+	}
+
+	postChans = append(postChans, service)
+	return service.c
+}
+
+func readTask(t *gincana.TaskJSON) (shouldNotify, shouldPost bool) {
 	lastUpdated := time.Since(t.LastUpdated)
 	lastRead := time.Since(t.LastRead)
 	lastPosted := time.Since(t.LastPosted)
@@ -35,21 +69,27 @@ func Scan() {
 
 		data, err := os.ReadFile(taskPath)
 		if err != nil {
-			slog.Error("failed to read task file", "path", taskPath, "err", err.Error())
+			slog.Error("Watcher: failed to read task file", "path", taskPath, "err", err.Error())
 			continue
 		}
 
 		err = json.Unmarshal(data, &t)
 		if err != nil {
-			slog.Error("failed to unmarshal task file", "path", taskPath, "err", err.Error())
+			slog.Error("Watcher: failed to unmarshal task file", "path", taskPath, "err", err.Error())
 		}
 
-		notify, post := parseTask(&t)
+		notify, post := readTask(&t)
 		if notify {
-			NotifyChan <- &t
+			for _, s := range notifyChans {
+				slog.Debug("Watcher: sending task to notification service", "service", s.name)
+				s.c <- &t
+			}
 		}
 		if post {
-			PostChan <- &t
+			for _, s := range postChans {
+				slog.Debug("Watcher: sending task to post service", "service", s.name)
+				s.c <- &t
+			}
 		}
 	}
 }

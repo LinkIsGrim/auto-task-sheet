@@ -7,20 +7,29 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
+	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/util"
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/watcher"
 	"golang.org/x/net/html/charset"
 )
 
 const (
-	vikunja_host         = "http://34.95.178.46:3456/api/v1"
 	vikunja_content_type = "application/json"
 )
 
-var jwt_token = getJWTAuth("salluci", "12345678")
+var (
+	Enabled = strings.EqualFold(os.Getenv("USE_VIKUNJA"), "true")
+	dry_run = strings.EqualFold(os.Getenv("DRY_RUN"), "true")
+)
+
+var (
+	jwt_token    string
+	vikunja_host string
+)
 
 type task struct {
 	Id          int           `json:"id"`
@@ -34,13 +43,35 @@ type responseLogin struct {
 }
 
 func init() {
+	if !Enabled {
+		return
+	}
+
+	vikunja_user := os.Getenv("VIKUNJA_USER")
+	if vikunja_user == "" {
+		panic("Vikunja: bad input: username cannot be empty")
+	}
+	vikunja_pwd := os.Getenv("VIKUNJA_PWD")
+	if vikunja_user == "" {
+		panic("Vikunja: bad input: password cannot be empty")
+	}
+	vikunja_host = os.Getenv("VIKUNJA_HOST")
+	if !util.IsValidURL(vikunja_host) {
+		panic("Vikunja: bad input: host must be valid URL")
+	}
+
+	jwt_token = getJWTAuth(vikunja_user, vikunja_pwd)
+	if !util.IsValidJWT(jwt_token) {
+		panic("Vikunja: bad input: got bad JWT token from credentials")
+	}
+
 	go refreshJWT()
 }
 
 func refreshJWT() {
-	for range time.Tick(10 * time.Minute) {
-		slog.Debug("refreshing vikunja auth")
-		jwt_token = getJWTAuth("salluci", "12345678")
+	for range time.Tick(5 * time.Second) {
+		slog.Debug("Vikunja: refreshing auth")
+		jwt_token = renewJWT(jwt_token)
 	}
 }
 
@@ -59,6 +90,30 @@ func getJWTAuth(username, password string) string {
 	body, _ := io.ReadAll(res.Body)
 
 	json.Unmarshal(body, &response)
+	if res.StatusCode != 200 {
+		slog.Error("failed to get JWT", "code", res.StatusCode, "response", body)
+	}
+	slog.Info("Vikunja: logged in successfully")
+
+	return response.Token
+}
+
+func renewJWT(token string) string {
+	var response responseLogin
+
+	req, _ := http.NewRequest("POST", vikunja_host+"/user/token", bytes.NewReader([]byte{}))
+	req.Header.Add("Content-Type", vikunja_content_type)
+	req.Header.Add("Authorization", "Bearer "+token)
+
+	res, _ := http.DefaultClient.Do(req)
+	defer res.Body.Close()
+
+	body, _ := io.ReadAll(res.Body)
+
+	json.Unmarshal(body, &response)
+	if res.StatusCode != 200 {
+		slog.Error("failed to renew JWT", "code", res.StatusCode, "response", body)
+	}
 
 	return response.Token
 }
@@ -113,15 +168,19 @@ func postTask(t *gincana.TaskJSON) (taskId int, err error) {
 	// Detect and convert encoding to UTF-8
 	reader, err := charset.NewReader(res.Body, res.Header.Get("Content-Type"))
 	if err != nil {
-		slog.Error("failed to create charset reader", "err", err.Error())
+		slog.Error("Vikunja: postTask: failed to create charset reader", "err", err.Error())
 		return -1, err
 	}
 
 	// Read the response
 	body, err := io.ReadAll(reader)
 	if err != nil {
-		slog.Error("failed to read response", "err", err.Error())
+		slog.Error("Vikunja: postTask: failed to read response", "err", err.Error())
 		return -1, err
+	}
+	if res.StatusCode != 201 {
+		slog.Error("Vikunja: postTask: failed to post task", "err", body)
+		return -1, fmt.Errorf(string(body))
 	}
 
 	var postedTask task
@@ -149,19 +208,72 @@ func setTaskLabels(t *gincana.TaskJSON, vTaskID int) {
 	defer res.Body.Close()
 
 	body, _ := io.ReadAll(res.Body)
+	if res.StatusCode != 201 {
+		slog.Error("Vikunja: postTask: failed to put label on task", "err", body)
+	}
+}
 
-	slog.Debug("Poster: got response from label set", "res", string(body))
+func Ping() error {
+	getEndpoint := vikunja_host + "/info"
+	req, _ := http.NewRequest(
+		"GET",
+		getEndpoint,
+		bytes.NewReader([]byte{}),
+	)
+
+	res, err := http.DefaultClient.Do(req)
+	if res.StatusCode != 200 || err != nil {
+		slog.Error("failed to ping vikunja", "err", err.Error())
+		return fmt.Errorf("failed to ping vikunja: %w", err)
+	}
+	slog.Info("Vikunja: received ping request", "code", res.StatusCode)
+
+	return nil
+}
+
+func addAttachment(t *gincana.TaskJSON, vTaskID int) {
+	bodyBytes, contentType, err := util.ReadToMultiPart("tasks/" + t.Number + "/" + t.LastUUID + ".png")
+	if err != nil {
+		slog.Info("Vikunja: addAttachment: failed to build multipart file", "err", err.Error())
+	}
+
+	putEndpoint := vikunja_host + "/tasks/" + fmt.Sprintf("%d", vTaskID) + "/attachments"
+
+	req, _ := http.NewRequest(
+		"PUT",
+		putEndpoint,
+		bytes.NewBuffer(bodyBytes),
+	)
+	req.Header.Set("Content-Type", contentType)
+	req.Header.Set("Authorization", "Bearer "+jwt_token)
+
+	res, _ := http.DefaultClient.Do(req)
+	defer res.Body.Close()
+
+	body, _ := io.ReadAll(res.Body)
+	if res.StatusCode != 200 {
+		slog.Error("Vikunja: addAttachment: failed to add attachment to task", "err", body)
+	}
 }
 
 func Run() {
-	for t := range watcher.PostChan {
-		slog.Info("Poster: received task", "num", t.Number)
-		posted_id, err := postTask(t)
-		if err != nil {
-			slog.Error("Posted: failed to post task", "num", t.Number, "err", err.Error())
-			continue
+	if !Enabled {
+		slog.Error("Vikunja: Run called but service not enabled, exiting")
+		slog.Error("Vikunja: Set env USE_VIKUNJA=true to enable")
+		return
+	}
+
+	for t := range watcher.RegisterPostService("vikunja") {
+		slog.Info("Vikunja: received task", "num", t.Number)
+		if !dry_run {
+			posted_id, err := postTask(t)
+			if err != nil {
+				slog.Error("Posted: failed to post task", "num", t.Number, "err", err.Error())
+				continue
+			}
+			setTaskLabels(t, posted_id)
+			addAttachment(t, posted_id)
 		}
-		setTaskLabels(t, posted_id)
 		watcher.UpdateLastPosted("tasks/" + t.Number + "/task.json")
 	}
 }
