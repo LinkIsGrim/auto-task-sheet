@@ -39,7 +39,9 @@ func (s *Sniffer) scan(g *Gincana) {
 func saveJSON(task gincana.Task) {
 	taskJson, _ := task.ToJSON()
 	slog.Debug("attempting to save json", "task", taskJson)
-	taskJson.Save(path.Dir(task.GetFilePath("")) + "/task.json")
+	if taskJson.Number != "" {
+		taskJson.Save(path.Dir(task.GetFilePath("")) + "/task.json")
+	}
 }
 
 func (s *Sniffer) parse(task gincana.Task) {
