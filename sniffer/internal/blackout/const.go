@@ -51,6 +51,7 @@ var Gincana = sniffer.Gincana{
 		sniffer.NewSniffer(
 			"Rua",
 			FromCategory(FilterStreet),
+			FromCategory(FilterObjects),
 		),
 	},
 	PollingPeriod:   2 * time.Minute,

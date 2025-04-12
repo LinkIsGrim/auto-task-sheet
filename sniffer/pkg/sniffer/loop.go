@@ -43,17 +43,17 @@ func saveJSON(task gincana.Task) {
 }
 
 func (s *Sniffer) parse(task gincana.Task) {
-	go task.SavePDF(task.GetFilePath("pdf"))
-	task.SavePNG(task.GetFilePath("png"))
-	saveJSON(task)
-
 	if task, err := task.Parse(task.GetData()); err == nil {
 		slog.Debug("parsed task", "num", task.GetNumber(), "source", task.GetLink())
-
-		notify(task)
 	} else {
 		slog.Error("failed to parse task", "num", task.GetNumber(), "err", err)
 	}
+
+	notify(task)
+	saveJSON(task)
+
+	go task.SavePDF(task.GetFilePath("pdf"))
+	go task.SavePNG(task.GetFilePath("png"))
 }
 
 func notify(task gincana.Task) {

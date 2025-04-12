@@ -76,17 +76,17 @@
         "batched": 0
     }, {
         "category": "esportiva - todas",
-        "sniffer_name": "Esportivas",
+        "sniffer_name": "Esportiva",
         "chat_id": -4668949229,
         "batched": 2
     }, {
         "category": "esportiva - lote",
-        "sniffer_name": "Esportivas",
+        "sniffer_name": "Esportiva",
         "chat_id": -4652160673,
         "batched": 1
     }, {
         "category": "esportiva - fora de lote",
-        "sniffer_name": "Esportivas",
+        "sniffer_name": "Esportiva",
         "chat_id": -4697701670,
         "batched": 0
     }
