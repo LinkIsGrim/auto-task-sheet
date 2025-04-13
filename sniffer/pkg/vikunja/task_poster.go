@@ -65,13 +65,15 @@ func init() {
 		panic("Vikunja: bad input: got bad JWT token from credentials")
 	}
 
-	go refreshJWT()
+	go refreshJWT(vikunja_user, vikunja_pwd)
 }
 
-func refreshJWT() {
-	for range time.Tick(5 * time.Second) {
+func refreshJWT(username, password string) {
+	for range time.Tick(5 * time.Minute) {
 		slog.Debug("Vikunja: refreshing auth")
-		jwt_token = renewJWT(jwt_token)
+		for retries := 0; jwt_token == "" && retries <= 3; retries++ {
+			jwt_token = getJWTAuth(username, password)
+		}
 	}
 }
 
@@ -84,36 +86,21 @@ func getJWTAuth(username, password string) string {
 	req, _ := http.NewRequest("POST", vikunja_host+"/login", authReqBody)
 	req.Header.Add("Content-Type", vikunja_content_type)
 
-	res, _ := http.DefaultClient.Do(req)
+	res, err := http.DefaultClient.Do(req)
 	defer res.Body.Close()
+	if err != nil {
+		slog.Error("failed to get JWT", "code", res.StatusCode, "err", err.Error())
+		return ""
+	}
 
 	body, _ := io.ReadAll(res.Body)
 
 	json.Unmarshal(body, &response)
 	if res.StatusCode != 200 {
 		slog.Error("failed to get JWT", "code", res.StatusCode, "response", body)
+		return ""
 	}
 	slog.Info("Vikunja: logged in successfully")
-
-	return response.Token
-}
-
-func renewJWT(token string) string {
-	var response responseLogin
-
-	req, _ := http.NewRequest("POST", vikunja_host+"/user/token", bytes.NewReader([]byte{}))
-	req.Header.Add("Content-Type", vikunja_content_type)
-	req.Header.Add("Authorization", "Bearer "+token)
-
-	res, _ := http.DefaultClient.Do(req)
-	defer res.Body.Close()
-
-	body, _ := io.ReadAll(res.Body)
-
-	json.Unmarshal(body, &response)
-	if res.StatusCode != 200 {
-		slog.Error("failed to renew JWT", "code", res.StatusCode, "response", body)
-	}
 
 	return response.Token
 }

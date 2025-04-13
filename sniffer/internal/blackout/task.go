@@ -153,7 +153,7 @@ func (t *BlackoutTask) GetBatch() string {
 		if len(batchMatches) == 0 {
 			t.Batch = "0"
 		} else {
-			t.Batch = batchMatches[0]
+			t.Batch = batchMatches[1]
 		}
 	}
 

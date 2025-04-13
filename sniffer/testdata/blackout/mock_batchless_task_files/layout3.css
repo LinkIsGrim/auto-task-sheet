@@ -1,0 +1,596 @@
+body {
+    margin: 0px;
+    padding: 0px;
+    background: #000;
+    font-family: verdana;
+}
+
+li a {
+    text-decoration: none;
+    color: #000;
+}
+
+li a:hover {
+    text-decoration: underline;
+    color: #000;
+}
+
+#corpo {
+    width: 1000px;
+    display: block;
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 0px;
+}
+
+#cabec {
+    display: block;
+    position: relative;
+    height: 251px;
+    background: url(../img/fnd_cabec.png) no-repeat top center;
+}
+
+#corpofixo {
+    width: 1000px;
+    display: block;
+    height: 0px;
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 0px;
+    z-index: 101;
+
+}
+
+.menu {
+    position: absolute;
+    width: 200px;
+    display: block;
+    font-size: 14pt;
+    font-weight: bold;
+    bottom: 46px;
+}
+
+.menu li {
+    display: inline-block;
+    margin-left: 5px;
+    margin-right: 2px;
+}
+
+.menu li a:hover {
+    text-decoration: none;
+    color: #333333;
+}
+
+.menu li a:active {
+    text-decoration: none;
+    color: #FFFFFF;
+}
+
+#barra_fixa {
+    display: block;
+    position: relative;
+    line-height: 37px;
+    height: 38px;
+    background: url(../img/fnd_barra.png) repeat-x center 0px;
+    text-align: left;
+    z-index: 100;
+}
+
+#barra_fixa .ponto {
+    background:url(../img/menu_ponto.png) center center no-repeat;
+    width:8px;
+    height:37px;
+}
+
+#barra_fixa {
+    position: fixed;
+    width: 100%;
+    display: none;
+    top: -1px;
+    text-align: center;
+    text-indent: -280px;
+}
+
+#barra_fixa li {
+    display: inline-block;
+    position: relative;
+    list-style: none;
+    font-size: 11pt;
+    font-weight: bold;
+}
+
+#barra_fixa li a {
+    display: block;
+    color: #FFF;
+    text-decoration: none;
+    padding-left: 1em;
+    padding-right: 1em;
+    height: 38px;
+}
+
+#barra_fixa li a:hover {
+    color: #FFF;
+    background: url(../img/hover/fnd_barra.png) repeat-x;
+}
+
+#conteudo {
+    display: block;
+    position: relative;
+    background: url(../img/fnd_site.png) repeat-y center;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: 10px;
+    color: #000;
+    font-size: 10pt;
+}
+#rodape {
+    display: block;
+    position: relative;
+    background: url(../img/fnd_rodape.png) no-repeat;
+    height: 185px;
+    font-size: 7pt;
+    text-align: center;
+    vertical-align: text-bottom;
+    padding-top: 13px;
+    color: #CBCBCB;
+    margin-bottom: 15px;
+}
+
+#rodape a {
+    color: #fff;
+    text-decoration: none;
+}
+
+#rodape a:hover {
+    text-decoration: underline;
+}
+
+#sidebarleft, #content {
+    display: block;
+    position: relative;
+    float: left;
+    width: 200px;
+}
+
+#content {
+    padding: 0px;
+    width: 731px;
+    margin-left: 20px;
+    background: url(../img/fnd_conteudo.png) repeat-y center;
+}
+
+#content h1, #sidebarleft h1 {
+    margin: 0px;
+    margin-bottom: 10px;
+    font-size: 14pt;
+    color: #353535;
+}
+
+#content h2, #sidebarleft h2 {
+    margin: 0px;
+    margin-bottom: 10px;
+    font-size: 12pt;
+    color: #353535;
+}
+
+#content h2 a, #content h1 a {
+    text-decoration: underline;
+    color: #242424;
+}
+
+#horaoficial, #cronometro, #horaoficialpainel {
+    font-family: Impact, Arial;
+    font-size: 15pt;
+    color: #FFF;
+    text-align: center;
+    display: block;
+    position: relative;
+    background: url(../img/relogio.png) no-repeat;
+    top: 0;
+    right: 2px;
+    width: 114px;
+    padding-left: 13px;
+    line-height: 46px;
+    float: right;
+}
+
+#horaoficialpainel {
+	position: absolute !important;
+	z-index: 100;
+}
+
+#cronometro {
+  background: #282829;
+  border: 1px solid #fff;
+  line-height: normal;
+  top:5px;
+  width: 100px;
+  padding: 2px;
+  border-radius: 4px;
+}
+
+#barlinkspainel
+{
+    display: block;
+    position: relative;
+    line-height: 25px;
+}
+
+#barlinkspainel a {
+    display: inline-block;
+    font-weight: bold;
+    padding-left: 1em;
+    padding-right: 1em;
+    text-decoration: none;
+    color: #353535;
+    border-left: 1px solid #C9C9C9;
+    border-top: 1px solid #C9C9C9;
+    border-right: 1px solid #939393;
+    border-bottom: 1px solid #939393;
+    background-color: #E6E6E6;
+}
+
+#barlinkspainel a:hover {
+    border-right: 1px solid #C9C9C9;
+    border-bottom: 1px solid #C9C9C9;
+    border-left: 1px solid #939393;
+    border-top: 1px solid #939393;
+    background-color: #D8D8D8;
+}
+
+#tabelaUP {
+    
+    background: transparent;
+    border: 1px solid #D8D8D8;
+}
+
+#tabelaUP td {
+    border: 1px solid #DFDFDF;
+    background-color: #EEEEEE;
+    padding: 3px;
+}
+
+.selecionaGincana {
+ text-align:center;
+}
+
+#tabelaUP td b {
+    font-size: 8pt;
+    font-weight: bold;
+}
+
+.tdUp {
+    padding-bottom: 1em;
+}
+.centralizaSideBar {
+    display:block;
+    text-align: center;
+    margin-bottom: 20px;
+    width: 192px;
+    background: url(../img/fnd_gincana.png);
+}
+
+.caixaContent, .caixaContentTarefas {
+    display: block;
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.caixaContentTarefas
+{
+    width: 192px;
+    background: url(../img/fnd_gincana.png);
+
+}
+
+.caixaContentTarefas li,  .caixaContentTarefas a
+{
+    color: #353535;
+    font-size: 8pt;
+}
+
+.caixaContent li {
+    line-height: 130%;
+}
+
+.txtJustificado {
+    text-align: justify;
+}
+
+.comentarios {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    padding: 5px;
+    background: #F8F8F8;
+    border: 1px solid #E1E1E1;
+}
+
+.cxMsg {
+    background-color: #FFF5C1;
+    padding: 10px;
+    border: 2px solid #DDB164;
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cxMsg2 {
+    padding: 10px;
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+    background: #F8F8F8;
+    border: 2px solid #E1E1E1;
+}
+
+.hack {
+    clear: both;
+    display: block;
+    position: relative;
+}
+
+.optlista {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.optlista img {
+    margin-left: 5px;
+    cursor: pointer;
+}
+
+.galeriaAlbum {
+    display: inline-block;
+    width: 160px;
+    height: auto;
+    padding: 3px;
+    background: #F0F0F0;
+    border: 1px solid #E1E1E1;
+    margin: 5px;
+}
+
+.galeriaAlbum .foto {
+    width: 100%;
+    position: relative;
+    
+}
+
+.galeriaAlbum b {
+    display: block;
+    padding-bottom: 3px;
+    padding-top: 3px;
+    font-size: 8pt;
+}
+
+.galeriaAlbum span img {
+    cursor: pointer;
+}
+
+.txtCinza {
+    color: #A1A1A1;
+}
+.boxConteudoLista {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 95%;
+    padding: 5px;
+    background: #FCFCFC;
+    border: 2px solid #E1E1E1;
+    margin-bottom: 2em;
+}
+
+.corpoTarefa {
+    position: relative;
+    display: block;
+    border: 1px solid #010101;
+    background: #FFF;
+    margin-left: 10px;
+    margin-right: 10px;
+    padding: 0px;
+    margin-bottom: 3em;
+    font-family: Lucida Console, Lucida, Verdana;
+}
+
+.corpoTarefa .cabec {
+    position: relative;
+    display: block;
+    min-height: 20px;
+    /*background:url(../img/fnd_barra_tarefa.png) repeat-x #333333;*/
+    padding: 5px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 14pt;
+    color: #000;
+    border-bottom: #333333 3px solid;
+    margin-bottom: 20px;
+}
+
+.corpoTarefa .conteudo {
+    position: relative;
+    display: block;
+    background: #FFF;
+    padding: 5px;
+    padding-left: 25px;
+    padding-right: 25px;
+    text-align: justify;
+    font-size: 12pt;
+}
+
+.corpoTarefa .rodape {
+    position: relative;
+    display: block;
+    background: #FFF;/*#C3C3C3;*/
+    padding: 5px;
+    text-align: left;
+    border-top: 3px solid #010101;
+    font-weight: bold;
+    font-size: 12pt;
+}
+
+.corpoTarefa .txtBoxPreto {
+    position: relative;
+    display: inline-block;
+    background: #F0F0F0;
+    padding: 4px;
+    color: #000;
+    margin-top: 10px;
+    font-size: 13pt;
+}
+
+.corpoTarefa .nroTarefa, .corpoTarefa .logoTarefa {
+    position: relative;
+    float: left;
+    font-size: 15pt;
+    font-weight: normal;
+    padding-right: 5px;
+    font-family: Impact;
+}
+
+.corpoTarefa .autorTarefa {
+  position: absolute;
+  right: 10px;
+  bottom: -25px;
+  padding-right: 5px;
+  height: 66px;
+  vertical-align: top;
+  z-index: 800;
+}
+
+.corpoTarefa .tituloTarefa {
+  position: relative;
+  float: left;
+  padding: 5px;
+  max-width: 440px;
+
+}
+
+#lstar {
+  height: auto;
+  position: relative;
+  display: block;
+  margin-left: 10px;
+  margin-right: 10px;
+  font-size: 9pt;
+  border: 1px solid;
+  background: #fff;
+}
+
+#lstar h3 {
+    text-align: center;
+    padding: 3px;
+}
+
+#lstar .lsfiltro {
+    position: relative;
+    display: table;
+    border: 1px solid;
+  	margin-left:auto;
+ 	margin-right:auto;
+	padding: 3px;
+    width: 624px;
+    border-radius: 5px;
+    border-spacing: 0px;
+}
+
+#lstar .lsfiltro .filtrocategoria {
+    display: inline-block;
+    width: 65%;
+}
+
+#lstar .lsfiltro .filtrocategoria a {
+    text-decoration: none;
+}
+
+#lstar .lsfiltro .filtrocategoria img {
+    width: 20px;
+    vertical-align: middle;
+    border: 0px;
+}
+
+#lstar .lsfiltro .filtronro {
+    display: inline-block;
+    width: 30%;
+    text-align: right;
+}
+
+#lstar .lsrolagem {
+    max-height: 300px;
+    overflow: auto;
+    margin: 3px;
+}
+
+.listaTarefas {
+  display: table;
+  width: 90%;
+  margin-left:auto;
+  margin-right:auto;
+  border-spacing: 0px;
+  font-size: 9pt;
+  border: 1px solid;
+  background-color: #fff;
+  border-radius: 5px;
+}
+
+.listaTarefas td {
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+  padding: 3px;
+}
+.listatarefas {
+    margin: 4px;
+    text-align: center;
+}
+.listatarefas a{
+    padding: 4px;
+    margin: 1px;
+    background: #f3f3f3;
+    color: blue;
+    font-weight: bold;
+    font-size: 9pt;
+    text-decoration: none;
+}
+
+/* CALENDARIO */
+.ui-timepicker-div .ui-widget-header{ margin-bottom: 8px; }
+.ui-timepicker-div dl{ text-align: left; }
+.ui-timepicker-div dl dt{ height: 25px; }
+.ui-timepicker-div dl dd{ margin: -25px 0 10px 65px; }
+.ui-timepicker-div td { font-size: 8pt; }
+#ui-datepicker-div{ font-size: 60%; }
+
+/* CALENDARIO */
+
+/* ETAPAS */
+.etapaTarefa {
+    width: auto;
+    display: block;
+    padding: 10px;
+    border: 3px solid #C4C4C4;
+    background: #EEE;
+}
+
+.etapaTarefa .resposta {
+    margin-top: 5px;
+    margin-bottom: 5px;
+    padding: 5px;
+    border: solid 1px #C4C4C4;
+    background-color: #DCDCDC;
+    text-align: center;
+}
+
+.etapaTarefa .resposta input {
+    width: 70%
+}
+.etapaTarefa .resposta label {
+    font-size: 10pt;
+    margin-right: 10px;
+}
+
+.etapaTarefa .bt {
+    text-align: right;
+}

@@ -118,7 +118,7 @@ func UpdateLastPosted(path string) {
 
 func Run() {
 	for range time.Tick(5 * time.Second) {
-		slog.Info("Watcher: scanning")
+		slog.Debug("Watcher: scanning")
 		Scan()
 	}
 }
