@@ -1,13 +1,10 @@
 package sniffer
 
 import (
-	"fmt"
 	"log/slog"
 	"path"
 
 	"github.com/linkisgrim/auto-task-sheet/sniffer/pkg/gincana"
-
-	"github.com/gen2brain/beeep"
 )
 
 type Sniffer struct {
@@ -30,7 +27,7 @@ func (s *Sniffer) scan(g *Gincana) {
 			continue
 		}
 
-		slog.Info("found new task", "num", task.GetNumber(), "link", task.GetLink())
+		slog.Info("Sniffer: found new task", "num", task.GetNumber(), "link", task.GetLink())
 		s.found <- task.WithCategory(s.category)
 	}
 	close(s.found)
@@ -51,19 +48,10 @@ func (s *Sniffer) parse(task gincana.Task) {
 		slog.Error("failed to parse task", "num", task.GetNumber(), "err", err)
 	}
 
-	notify(task)
 	saveJSON(task)
 
 	go task.SavePDF(task.GetFilePath("pdf"))
 	go task.SavePNG(task.GetFilePath("png"))
-}
-
-func notify(task gincana.Task) {
-	beeep.Alert(
-		fmt.Sprintf("Nova Tarefa - %s", task.GetNumber()),
-		task.String(),
-		"",
-	)
 }
 
 func (s *Sniffer) Run(g *Gincana) {

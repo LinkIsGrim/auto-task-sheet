@@ -25,13 +25,13 @@ func (g *Gincana) GetTasks(filters ...func(*gincana.TaskList)) []gincana.Task {
 		f(&g.TaskList)
 		taskData, err := g.TaskList.Collect(g.Mock)
 		if err != nil {
-			slog.Error("failed to get raw task list data", "err", err)
+			slog.Error("Sniffer: failed to get raw task list data", "err", err)
 			continue
 		}
 
 		taskList, err := g.TaskList.Parse(taskData)
 		if err != nil {
-			slog.Error("failed to parse task list from raw data", "err", err)
+			slog.Error("Sniffer: failed to parse task list from raw data", "err", err)
 			continue
 		}
 
@@ -44,11 +44,11 @@ func (g *Gincana) GetTasks(filters ...func(*gincana.TaskList)) []gincana.Task {
 func (g *Gincana) Scan() {
 	ticker := time.NewTicker(g.PollingInterval)
 	for range ticker.C {
-		slog.Info("ticking", "gincana", g.DisplayName, "time", time.Now().Format(time.RFC3339))
+		slog.Info("Sniffer: ticking", "gincana", g.DisplayName, "time", time.Now().Format(time.RFC3339))
 		counter := 0
 		for range time.Tick(g.PollingInterval) {
 			sniffer := g.Sniffers[counter]
-			slog.Debug("sniffing", "gincana", g.DisplayName, "time", time.Now().Format(time.RFC3339), "category", sniffer.category)
+			slog.Debug("Sniffer: sniffing", "gincana", g.DisplayName, "time", time.Now().Format(time.RFC3339), "category", sniffer.category)
 			sniffer.Run(g)
 			ticker.Reset(g.PollingPeriod)
 			counter++
