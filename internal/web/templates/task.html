@@ -45,6 +45,27 @@
   </section>
   {{end}}
 
+  {{with .Entrega}}{{if or .Active .CanRequest}}
+  <section class="box">
+    <h2>Entrega (Fora de Lote)</h2>
+    {{with .Active}}
+      <p>{{entregaState .State}} · {{.Place}}{{if .Earliest}} · a partir de {{hhmm .Earliest}}{{end}}
+        {{if .LiderName}} · Líder: <strong>{{.LiderName}}</strong>{{else}} · aguardando a Fechamento escolher um Líder Geral{{end}}</p>
+      {{if $.Data.Entrega.CanCancel}}
+      <form hx-post="/entregas/{{.ID}}/cancelar" hx-target="#task" hx-swap="outerHTML" hx-confirm="Cancelar esta entrega?" method="post" action="/entregas/{{.ID}}/cancelar">
+        <input type="hidden" name="view" value="task"><button>Cancelar entrega</button></form>
+      {{end}}
+    {{else}}
+    <form class="row" hx-post="/tarefas/{{$.Data.Card.ID}}/entrega" hx-target="#task" hx-swap="outerHTML" method="post" action="/tarefas/{{$.Data.Card.ID}}/entrega">
+      <label>Local <input name="place" required maxlength="200" placeholder="Onde entregar"></label>
+      <label>A partir de <input name="earliest" type="time"></label>
+      <label>Observação <input name="notes" maxlength="300"></label>
+      <button class="primary">Pedir Líder Geral</button>
+    </form>
+    {{end}}
+  </section>
+  {{end}}{{end}}
+
   {{if or .CanSubsetor .CanMove}}
   <section class="box row">
     {{if .CanSubsetor}}

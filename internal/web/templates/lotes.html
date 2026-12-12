@@ -1,0 +1,15 @@
+{{template "head" .}}
+<h1>Lotes</h1>
+<div id="lotes" hx-get="/lotes" hx-select="#lotes" hx-trigger="refresh" hx-swap="outerHTML" data-live-all>
+{{range .Data.Lotes}}
+<a class="lote-card{{if .Delivered}} done{{end}}" href="/lotes/{{.Number}}">
+  <div class="lote-head"><strong>Lote {{.Number}}</strong>
+    <span>{{if .At}}{{hhmm .At}}{{else}}<em>sem horário</em>{{end}}{{if .Place}} · {{.Place}}{{end}}</span>
+    <span class="tag">{{if .Delivered}}entregue{{else}}ficha {{.FichaState}}{{end}}</span></div>
+  <div class="meta">{{len .Tasks}} tarefas · {{.Handed}} com a Fechamento · {{.Packed}} embaladas · {{.Checked}} conferidas
+    {{if .LiderGeralName}} · Líder Geral: {{.LiderGeralName}}{{end}}{{if .ResponsavelName}} · Ficha: {{.ResponsavelName}}{{end}}</div>
+  <div class="bar"><span style="width: {{.ReadyPct}}%"></span></div>
+</a>
+{{else}}<p class="empty">Nenhuma tarefa de lote ainda.</p>{{end}}
+</div>
+{{template "foot" .}}

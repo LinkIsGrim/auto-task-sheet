@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>{{.Title}}</title>
+<style>
+  body { font-family: Georgia, serif; margin: 24px; color: #000; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .sub { margin: 0 0 16px; }
+  table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th:first-child, td:first-child { width: 60px; } .warn { border: 2px solid #c00; padding: 8px; margin: 12px 0; color: #c00; font-family: sans-serif; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 56px; } .sign div { border-top: 1px solid #000; padding-top: 4px; }
+  .note { font-family: sans-serif; font-size: 12px; color: #555; margin-top: 24px; }
+  @media print { .note, .warn { display: none; } body { margin: 0; } }
+</style></head>
+<body>{{with .Data}}
+  <h1>FICHA DE LOTE — Lote {{.Lote.Number}}</h1>
+  <p class="sub">{{.Gincana}}{{if .Lote.At}} · {{hhmm .Lote.At}}{{end}}{{if .Lote.Place}} · {{.Lote.Place}}{{end}} · Equipe: ____________________</p>
+  {{if .Missing}}<div class="warn">Sem conteúdo (fora da ficha): {{range $i, $n := .Missing}}{{if $i}}, {{end}}{{$n}}{{end}}</div>{{end}}
+  <table>
+    <tr><th>Nº</th><th>Tarefa</th><th>Entrega</th></tr>
+    {{range .Rows}}<tr><td>{{.NumberLabel}}</td><td>{{.Title}}</td><td>{{.Conteudo}}</td></tr>{{end}}
+  </table>
+  <div class="sign"><div>Equipe</div><div>Organizadora</div></div>
+  <p class="note">Rascunho para transcrever à mão, à caneta, sem rasura e sem linha em branco, em duas vias. Tarefas em ordem de número.</p>
+{{end}}</body></html>

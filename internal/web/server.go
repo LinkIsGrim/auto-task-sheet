@@ -89,6 +89,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/categorias", auth(s.categorias))
 	mux.Handle("POST /admin/categorias/{id}", auth(s.remap))
 	mux.Handle("GET /eventos", auth(s.events))
+	s.workflowRoutes(mux, auth)
 
 	for pattern, h := range s.Extra {
 		mux.Handle(pattern, h)
@@ -192,7 +193,8 @@ type page struct {
 	Title   string
 	Person  db.Person
 	IsFech  bool
-	Pending int
+	Pending int // reports waiting for Fechamento
+	Avisos  int // avisos this person hasn't acknowledged
 	Data    any
 }
 
@@ -206,6 +208,13 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, sta
 
 func (s *Server) newPage(r *http.Request, p db.Person, title string, data any) page {
 	pg := page{Title: title, Person: p, IsFech: p.Actor().Has(config.RoleFechamento), Data: data}
+	if avs, err := s.App.Store.AvisosFor(r.Context(), p.ID); err == nil {
+		for _, a := range avs {
+			if a.AckedAt == nil {
+				pg.Avisos++
+			}
+		}
+	}
 	if pg.IsFech {
 		cs, err := s.App.Store.Cards(r.Context(), s.App.Cfg.Gincana.ID, db.BoardFilter{PendingOnly: true})
 		if err == nil {
@@ -257,7 +266,33 @@ func (s *Server) funcs() template.FuncMap {
 			}
 			return strconv.Itoa(*p)
 		},
-		"isReport":   func(d domain.Decision) bool { return d == domain.Report },
+		"isReport":     func(d domain.Decision) bool { return d == domain.Report },
+		"entregaState": app.EntregaStateName,
+		"hhmm": func(t *time.Time) string {
+			if t == nil {
+				return ""
+			}
+			return t.In(s.App.Cfg.Location).Format("15:04")
+		},
+		"pct": func(a, b int) int {
+			if b == 0 {
+				return 0
+			}
+			return a * 100 / b
+		},
+		"sub": func(a, b int) int { return a - b },
+		"deref64": func(p *int64) int64 {
+			if p == nil {
+				return 0
+			}
+			return *p
+		},
+		"derefT": func(t *time.Time) time.Time {
+			if t == nil {
+				return time.Time{}
+			}
+			return *t
+		},
 		"subsetores": func(setor string) []string { return s.App.Cfg.Setores[setor].Subsetores },
 		"subName":    s.App.Cfg.SubsetorName,
 		"setorName":  func(id string) string { return s.App.Cfg.Setores[id].Name },
@@ -266,6 +301,10 @@ func (s *Server) funcs() template.FuncMap {
 			return string(b)
 		},
 	}
+}
+
+func refOf(c db.Card) domain.TaskRef {
+	return domain.TaskRef{Setor: c.Setor, Lote: c.Lote, Status: c.Status}
 }
 
 func pathID(r *http.Request, name string) (int64, bool) {

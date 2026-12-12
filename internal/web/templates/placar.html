@@ -1,0 +1,17 @@
+{{template "head" .}}
+<h1>Placar</h1>
+{{template "placar-body" .}}
+{{template "foot" .}}
+
+{{define "placar-body"}}{{with .Data}}
+<div id="placar" hx-get="/placar" hx-trigger="refresh" hx-swap="outerHTML" data-live-all>
+  <p class="total"><strong>{{.Obtained}}</strong> pontos{{if .Max}} de {{.Max}} ({{.Pct}}%){{end}}{{if .Waiting}} · {{.Waiting}} tarefas aguardando nota{{end}}</p>
+  <table class="cats">
+    <tr><th>Setor</th><th>Pontos</th><th>Máximo</th><th>%</th><th>Pontuadas</th><th>Aguardando nota</th></tr>
+    {{range .Rows}}
+    <tr><td>{{.SetorName}}</td><td><strong>{{.Obtained}}</strong></td><td>{{.Max}}</td><td>{{pct .Obtained .Max}}%</td><td>{{.Scored}}</td><td>{{.Waiting}}</td></tr>
+    {{end}}
+  </table>
+  <p class="meta">Só conta pontuação confirmada pela Fechamento.</p>
+</div>
+{{end}}{{end}}

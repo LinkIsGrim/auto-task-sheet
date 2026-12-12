@@ -1,0 +1,46 @@
+{{template "head" .}}
+<h1>Avisos</h1>
+{{template "avisos-body" .}}
+{{template "foot" .}}
+
+{{define "avisos-body"}}{{with .Data}}
+<div id="avisos" hx-get="/avisos" hx-trigger="refresh" hx-swap="outerHTML" data-live-all>
+  {{if .CanSend}}
+  <form class="box" hx-post="/avisos" hx-target="#avisos" hx-swap="outerHTML" method="post" action="/avisos">
+    <textarea name="texto" rows="3" maxlength="2000" required placeholder="Escreva o aviso"></textarea>
+    <fieldset class="row"><legend>Para</legend>
+      <label class="check"><input type="checkbox" name="todos" value="1"> Todos</label>
+      {{range .Setores}}<label class="check"><input type="checkbox" name="setor" value="{{.ID}}"> {{.Name}}</label>{{end}}
+    </fieldset>
+    <fieldset class="row"><legend>ou papéis</legend>
+      {{range .Roles}}<label class="check"><input type="checkbox" name="papel" value="{{.ID}}"> {{.Name}}</label>{{end}}
+    </fieldset>
+    <label class="check"><input type="checkbox" name="urgente" value="1"> 🚨 Urgente</label>
+    <button class="primary">Enviar aviso</button>
+  </form>
+  {{end}}
+
+  {{if .Received}}<h2>Recebidos</h2>{{end}}
+  {{range .Received}}
+  <article class="report{{if .Urgent}} urgent{{end}}">
+    <div>{{if .Urgent}}🚨 {{end}}<strong>{{.SenderName}}</strong> <span class="meta">{{timeV .CreatedAt}} · {{.Targets}}</span></div>
+    <div class="body">{{.Text}}</div>
+    <div class="actions">{{if .AckedAt}}<span class="meta">👍 ciente às {{timeV (derefT .AckedAt)}}</span>{{else}}
+      <form hx-post="/avisos/{{.ID}}/ciente" hx-target="#avisos" hx-swap="outerHTML" method="post" action="/avisos/{{.ID}}/ciente"><button class="primary">👍 Ciente</button></form>{{end}}</div>
+  </article>
+  {{end}}
+
+  {{if .CanSend}}
+  <h2>Enviados</h2>
+  {{range .Sent}}
+  <article class="report{{if .Urgent}} urgent{{end}}">
+    <div>{{if .Urgent}}🚨 {{end}}<span class="meta">{{timeV .CreatedAt}} · {{.SenderName}} → {{.Targets}}</span></div>
+    <div class="body">{{.Text}}</div>
+    <details><summary>{{.Acked}} de {{.Recipients}} cientes</summary>
+      <ul>{{range .People}}<li>{{if .AckedAt}}👍{{else}}⏳{{end}} {{.Name}}</li>{{end}}</ul></details>
+  </article>
+  {{else}}<p class="empty">Nenhum aviso enviado.</p>{{end}}
+  {{end}}
+  {{if and (not .CanSend) (not .Received)}}<p class="empty">Nenhum aviso para você.</p>{{end}}
+</div>
+{{end}}{{end}}

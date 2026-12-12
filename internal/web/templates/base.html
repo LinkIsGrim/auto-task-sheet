@@ -15,6 +15,10 @@
   <a class="brand" href="/quadro">ats</a>
   <nav>
     <a href="/quadro">Quadro</a>
+    <a href="/lotes">Lotes</a>
+    <a href="/entregas">Entregas</a>
+    <a href="/avisos">Avisos{{if .Avisos}} <span class="badge">{{.Avisos}}</span>{{end}}</a>
+    <a href="/placar">Placar</a>
     {{if .IsFech}}<a href="/confirmar">A confirmar{{if .Pending}} <span class="badge">{{.Pending}}</span>{{end}}</a>
     <a href="/admin/categorias">Categorias</a>{{end}}
   </nav>

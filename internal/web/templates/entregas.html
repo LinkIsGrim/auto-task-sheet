@@ -1,0 +1,61 @@
+{{template "head" .}}
+<h1>Entregas</h1>
+{{template "entregas-body" .}}
+{{template "foot" .}}
+
+{{define "entregas-body"}}{{with .Data}}
+<div id="entregas" hx-get="/entregas" hx-trigger="refresh" hx-swap="outerHTML" data-live-all>
+  {{if .IsLider}}
+  <section class="box row">
+    <span>Você está <strong>{{if .MeAvail}}disponível{{else}}indisponível{{end}}</strong> para entregas.</span>
+    <form hx-post="/lideres/{{.Me.ID}}/disponibilidade" hx-target="#entregas" hx-swap="outerHTML" method="post" action="/lideres/{{.Me.ID}}/disponibilidade">
+      <input type="hidden" name="available" value="{{if not .MeAvail}}1{{end}}"><button>{{if .MeAvail}}Ficar indisponível{{else}}Ficar disponível{{end}}</button></form>
+  </section>
+  {{end}}
+
+  {{range .Entregas}}
+  <article class="report">
+    <div><a href="/tarefas/{{.TaskID}}"><span class="num">{{.TaskNumber}}</span> {{.TaskTitle}}</a>
+      <span class="tag">{{entregaState .State}}</span></div>
+    <div>📍 {{.Place}}{{if .Earliest}} · a partir de {{hhmm .Earliest}}{{end}} · pedida por {{.RequesterName}} às {{timeV .CreatedAt}}
+      {{if .LiderName}} · Líder: <strong>{{.LiderName}}</strong>{{end}}{{if .Notes}}<br>“{{.Notes}}”{{end}}</div>
+    <div class="actions">
+      {{if $.Data.IsFech}}
+      <form class="row" hx-post="/entregas/{{.ID}}/atribuir" hx-target="#entregas" hx-swap="outerHTML" method="post" action="/entregas/{{.ID}}/atribuir">
+        <select name="lider" required><option value="">Escolher Líder…</option>
+          {{range .Options}}{{if .Eligible}}<option value="{{.Person.ID}}">{{.Person.Name}}{{if .Warnings}} ⚠ {{range $i, $w := .Warnings}}{{if $i}}; {{end}}{{$w}}{{end}}{{else}} ✓ livre{{end}}</option>{{end}}{{end}}
+        </select><button class="primary">Atribuir</button></form>
+      {{end}}
+      {{if and $.Data.IsLider .LiderID}}{{if eq (deref64 .LiderID) $.Data.Me.ID}}
+        {{if eq .State "atribuida"}}<form hx-post="/entregas/{{.ID}}/aceitar" hx-target="#entregas" hx-swap="outerHTML" method="post" action="/entregas/{{.ID}}/aceitar"><button>👍 Aceitar</button></form>{{end}}
+        {{if or (eq .State "atribuida") (eq .State "aceita")}}<form hx-post="/entregas/{{.ID}}/a_caminho" hx-target="#entregas" hx-swap="outerHTML" method="post" action="/entregas/{{.ID}}/a_caminho"><button>🚶 A caminho</button></form>{{end}}
+        <form class="row" hx-post="/entregas/{{.ID}}/realizada" hx-target="#entregas" hx-swap="outerHTML" method="post" action="/entregas/{{.ID}}/realizada">
+          <input name="points" type="number" min="0" inputmode="numeric" placeholder="Pontos (se já souber)"><button class="primary">✅ Realizada</button></form>
+      {{end}}{{end}}
+      {{if .CanCancel}}<form hx-post="/entregas/{{.ID}}/cancelar" hx-target="#entregas" hx-swap="outerHTML" hx-confirm="Cancelar esta entrega?" method="post" action="/entregas/{{.ID}}/cancelar"><button>Cancelar</button></form>{{end}}
+    </div>
+  </article>
+  {{else}}<p class="empty">Nenhuma entrega em andamento.</p>{{end}}
+
+  {{if .IsFech}}
+  <h2>Líderes Gerais e de Rua</h2>
+  <table class="cats">
+    <tr><th>Líder</th><th>Situação</th><th>Entregas</th><th>Lotes</th><th></th></tr>
+    {{range .Lideres}}
+    <tr><td>{{.Person.Name}}</td>
+      <td>{{if not .Available}}🔴 indisponível{{else if .Active}}🟡 em entrega{{else}}🟢 livre{{end}}</td>
+      <td>{{range .Active}}<a href="/tarefas/{{.TaskID}}">{{.TaskNumber}}</a> ({{entregaState .State}}) {{end}}</td>
+      <td>{{range .Lotes}}Lote {{.Number}}{{if .At}} às {{hhmm .At}}{{end}} {{end}}</td>
+      <td><form hx-post="/lideres/{{.Person.ID}}/disponibilidade" hx-target="#entregas" hx-swap="outerHTML" method="post" action="/lideres/{{.Person.ID}}/disponibilidade">
+        <input type="hidden" name="available" value="{{if not .Available}}1{{end}}"><button>{{if .Available}}Marcar indisponível{{else}}Marcar disponível{{end}}</button></form></td></tr>
+    {{else}}<tr><td colspan="5" class="empty">Nenhum Líder Geral cadastrado.</td></tr>{{end}}
+  </table>
+  {{end}}
+
+  {{if .Done}}
+  <details><summary>Concluídas e canceladas ({{len .Done}})</summary>
+    <ul>{{range .Done}}<li><a href="/tarefas/{{.TaskID}}">{{.TaskNumber}} {{.TaskTitle}}</a> · {{entregaState .State}}{{if .LiderName}} · {{.LiderName}}{{end}}</li>{{end}}</ul>
+  </details>
+  {{end}}
+</div>
+{{end}}{{end}}

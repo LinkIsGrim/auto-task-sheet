@@ -222,6 +222,7 @@ type taskData struct {
 	CanSubsetor bool
 	CanMove     bool
 	Setores     []setorOpt
+	Entrega     taskEntrega
 }
 
 func (s *Server) taskData(r *http.Request, p db.Person, id int64) (taskData, error) {
@@ -244,6 +245,9 @@ func (s *Server) taskData(r *http.Request, p db.Person, id int64) (taskData, err
 		CanConteudo: s.App.Rules.CanFillConteudo(act, ref) == nil,
 		CanSubsetor: s.App.Rules.CanAssignSubsetor(act, ref) == nil && len(s.App.Cfg.Setores[c.Setor].Subsetores) > 0,
 		CanMove:     s.App.Rules.CanManage(act) == nil,
+	}
+	if d.Entrega, err = s.taskEntrega(r, p, c); err != nil {
+		return d, err
 	}
 	if d.CanMove {
 		for id, st := range s.App.Cfg.Setores {

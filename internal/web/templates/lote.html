@@ -1,0 +1,64 @@
+{{template "head" .}}
+{{template "lote-body" .}}
+{{template "foot" .}}
+
+{{define "lote-body"}}{{with .Data}}
+<div id="lote" class="task" hx-get="/lotes/{{.Lote.Number}}" hx-trigger="refresh" hx-swap="outerHTML" data-live-all>
+  <p><a href="/lotes">← Lotes</a></p>
+  <h1>Lote {{.Lote.Number}} {{if .Lote.Delivered}}<span class="tag">entregue</span>{{end}}</h1>
+  <p class="meta">{{len .Lote.Tasks}} tarefas · {{.Lote.Handed}} com a Fechamento · {{.Lote.Packed}} embaladas · {{.Lote.Checked}} conferidas · {{.Lote.Missing}} sem conteúdo</p>
+
+  {{if .CanEdit}}
+  <form class="box row" hx-post="/lotes/{{.Lote.Number}}/info" hx-target="#lote" hx-swap="outerHTML" method="post" action="/lotes/{{.Lote.Number}}/info">
+    <label>Horário <input type="datetime-local" name="at" value="{{.AtValue}}"></label>
+    <label>Local <input name="place" value="{{.Lote.Place}}" maxlength="200" placeholder="Anunciado aos Líderes Gerais"></label>
+    <button>Salvar</button>
+  </form>
+  {{else}}<p>{{if .Lote.At}}Horário: {{hhmm .Lote.At}}{{else}}Sem horário ainda{{end}}{{if .Lote.Place}} · {{.Lote.Place}}{{end}}</p>{{end}}
+
+  {{if .CanManage}}
+  <form class="box row" hx-post="/lotes/{{.Lote.Number}}/atribuir" hx-target="#lote" hx-swap="outerHTML" method="post" action="/lotes/{{.Lote.Number}}/atribuir">
+    <label>Líder Geral da entrega <select name="lider"><option value="0">—</option>
+      {{range .Lideres}}<option value="{{.ID}}"{{if $.Data.Lote.LiderGeralID}}{{if eq .ID (deref64 $.Data.Lote.LiderGeralID)}} selected{{end}}{{end}}>{{.Name}}</option>{{end}}</select></label>
+    <label>Responsável pela ficha <select name="responsavel"><option value="0">—</option>
+      {{range .Fechamento}}<option value="{{.ID}}"{{if $.Data.Lote.ResponsavelID}}{{if eq .ID (deref64 $.Data.Lote.ResponsavelID)}} selected{{end}}{{end}}>{{.Name}}</option>{{end}}</select></label>
+    <button>Salvar</button>
+  </form>
+  {{end}}
+
+  <table class="checklist">
+    <tr><th>Nº</th><th>Tarefa</th><th>Status</th><th>Conteúdo</th><th>Embalada</th><th>Conferida</th></tr>
+    {{range .Lote.Tasks}}
+    <tr class="{{if .Conferida}}ok{{else if not .Conteudo}}warn{{end}}">
+      <td class="num">{{.NumberLabel}}</td>
+      <td><a href="/tarefas/{{.ID}}">{{.Title}}</a><div class="meta">{{.SetorName}}</div></td>
+      <td>{{statusName .Status}}</td>
+      <td>{{if .Conteudo}}{{.Conteudo}}{{else}}<em>falta</em>{{end}}</td>
+      {{if $.Data.CanManage}}
+      <td><form hx-post="/tarefas/{{.ID}}/embalagem" hx-target="#lote" hx-swap="outerHTML" method="post" action="/tarefas/{{.ID}}/embalagem">
+        <input type="hidden" name="lote" value="{{$.Data.Lote.Number}}"><input type="hidden" name="conferida" value="{{if .Conferida}}1{{end}}">
+        <input type="hidden" name="embalada" value="{{if not .Embalada}}1{{end}}"><button class="toggle">{{if .Embalada}}☑{{else}}☐{{end}}</button></form></td>
+      <td><form hx-post="/tarefas/{{.ID}}/embalagem" hx-target="#lote" hx-swap="outerHTML" method="post" action="/tarefas/{{.ID}}/embalagem">
+        <input type="hidden" name="lote" value="{{$.Data.Lote.Number}}"><input type="hidden" name="embalada" value="1">
+        <input type="hidden" name="conferida" value="{{if not .Conferida}}1{{end}}"><button class="toggle">{{if .Conferida}}☑{{else}}☐{{end}}</button></form></td>
+      {{else}}
+      <td>{{if .Embalada}}sim{{else}}não{{end}}</td><td>{{if .Conferida}}sim{{else}}não{{end}}</td>
+      {{end}}
+    </tr>
+    {{else}}<tr><td colspan="6" class="empty">Nenhuma tarefa neste lote.</td></tr>{{end}}
+  </table>
+
+  {{if .CanManage}}
+  <section class="box row">
+    <a class="button" href="/lotes/{{.Lote.Number}}/ficha" target="_blank">🖨️ Imprimir rascunho da ficha</a>
+    <form class="row" hx-post="/lotes/{{.Lote.Number}}/ficha" hx-target="#lote" hx-swap="outerHTML" method="post" action="/lotes/{{.Lote.Number}}/ficha">
+      <label>Ficha <select name="estado">{{range .FichaOpts}}<option{{if eq . $.Data.Lote.FichaState}} selected{{end}}>{{.}}</option>{{end}}</select></label>
+      <button>Salvar</button></form>
+    {{if not .Lote.Delivered}}
+    <form hx-post="/lotes/{{.Lote.Number}}/entregar" hx-target="#lote" hx-swap="outerHTML" hx-confirm="Marcar o lote como entregue? Conferidas viram Entregue, o resto Não entregue." method="post" action="/lotes/{{.Lote.Number}}/entregar">
+      <button class="primary">📦 Lote entregue</button></form>
+    {{end}}
+  </section>
+  {{end}}
+</div>
+{{end}}{{end}}
