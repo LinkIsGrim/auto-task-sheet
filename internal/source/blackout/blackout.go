@@ -180,7 +180,9 @@ func (s *Source) get(req *http.Request, limit int64, decode bool) ([]byte, strin
 	if int64(len(b)) > limit {
 		return nil, "", fmt.Errorf("%s is larger than %d bytes", req.URL, limit)
 	}
-	if decode {
+	// An empty body is valid (a categoria without tasks) and can't be
+	// charset-sniffed.
+	if decode && len(b) > 0 {
 		r, err := charset.NewReader(bytes.NewReader(b), ct)
 		if err != nil {
 			return nil, "", fmt.Errorf("decode %s: %w", req.URL, err)

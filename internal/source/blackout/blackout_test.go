@@ -345,6 +345,21 @@ func TestListAgainstFakeSite(t *testing.T) {
 	}
 }
 
+// Regression: an empty response (a categoria with no tasks yet) made the
+// charset reader fail with EOF and was reported as a scrape error.
+func TestListEmptyCategoria(t *testing.T) {
+	f, s := newFake(t)
+	f.categorias["rua"] = ""
+	f.categorias["todos"] = f.categorias["art"]
+	ls, err := s.List(context.Background())
+	if err != nil {
+		t.Fatalf("an empty categoria is not an error: %v", err)
+	}
+	if len(ls) != 1 {
+		t.Errorf("got %d listings", len(ls))
+	}
+}
+
 func TestListPartialFailure(t *testing.T) {
 	f, s := newFake(t)
 	f.fail["rua"] = http.StatusInternalServerError

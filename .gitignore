@@ -20,3 +20,8 @@ android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+
+# Build and test output
+/bin/
+coverage.out
+/data/

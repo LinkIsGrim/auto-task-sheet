@@ -9,6 +9,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	neturl "net/url"
 	"os"
 	"testing"
 
@@ -41,8 +42,39 @@ func New(t testing.TB) *db.Store {
 	return s
 }
 
+// SchemaURL creates a fresh, empty schema and returns a database URL that
+// uses it, for code that opens its own connections.
+func SchemaURL(t testing.TB) string {
+	t.Helper()
+	schema := newSchema(t)
+	u, err := neturl.Parse(URL(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := u.Query()
+	q.Set("search_path", schema)
+	u.RawQuery = q.Encode()
+	return u.String()
+}
+
 // NewEmpty returns a store on a fresh, empty schema.
 func NewEmpty(t testing.TB) *db.Store {
+	t.Helper()
+	schema := newSchema(t)
+	cfg, err := pgxpool.ParseConfig(URL(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.ConnConfig.RuntimeParams["search_path"] = schema
+	s, err := db.OpenConfig(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	t.Cleanup(s.Close)
+	return s
+}
+
+func newSchema(t testing.TB) string {
 	t.Helper()
 	ctx := context.Background()
 	url := URL(t)
@@ -67,16 +99,5 @@ func NewEmpty(t testing.TB) *db.Store {
 		defer c.Close(context.Background())
 		c.Exec(context.Background(), "DROP SCHEMA "+schema+" CASCADE")
 	})
-
-	cfg, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cfg.ConnConfig.RuntimeParams["search_path"] = schema
-	s, err := db.OpenConfig(ctx, cfg)
-	if err != nil {
-		t.Fatalf("open: %v", err)
-	}
-	t.Cleanup(s.Close)
-	return s
+	return schema
 }
