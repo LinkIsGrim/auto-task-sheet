@@ -1,0 +1,70 @@
+# Gincana configuration. No secrets and no personal data here: tokens come
+# from the environment, people are registered through invites.
+# Telegram chat IDs are placeholders (0) until the groups exist; `ats check`
+# reports every missing one.
+
+gincana:
+  id: liberato-2027
+  name: "Liberato 2027"
+  timezone: America/Sao_Paulo
+  window: { start: 2027-04-10T08:00, end: 2027-04-10T16:00 } # placeholder: 2nd Saturday of April 2027
+
+setores:
+  artistica: { name: "Artística", color: "e8590c", telegram_chat: 0, subsetores: [danca, construcao, midias] }
+  charada:   { name: "Charada",   color: "7048e8", telegram_chat: 0 }
+  diversas:  { name: "Diversas",  color: "1c7ed6", telegram_chat: 0, subsetores: [documentos, objetos] }
+  esportiva: { name: "Esportiva", color: "2f9e44", telegram_chat: 0 }
+  rua:       { name: "Rua",       color: "c2255c", telegram_chat: 0, subsetores: [massa, pontos, mesa] }
+
+source:
+  kind: blackout
+  gincana_hash: "a73ee8f2755e992a3f185bbc7904fd6a" # 2025's; replace once the 2027 gincana is on the site
+  categorias: # initial mapping; Fechamento can change it on the spot
+    d81abdbc46a5f2c4484509cc1e92890d: { name: "Artísticas",      setor: artistica }
+    f61bf06e01216518319062191ad95211: { name: "Confecção",       setor: artistica, subsetor: construcao }
+    c50ac453d1925717378613d277d83d49: { name: "Mídia",           setor: artistica, subsetor: midias }
+    80d96e358cca5664e005f3614c693558: { name: "Lógicas",         setor: charada }
+    7c5457dac4ef829a56fcb1280cee2948: { name: "Surpresa",        setor: diversas }
+    7f4a15d9285ccbdc51baa8db839db330: { name: "Diversas",        setor: diversas }
+    928705d9fbcfa45c04ba468ff7d1da50: { name: "Esportivas",      setor: esportiva }
+    2e3280240557b6ed8e25072e8db81d13: { name: "Rua",             setor: rua }
+    0094e9a3bd9ce1038f9c009b6e31b24b: { name: "Caças (Objetos)", setor: rua }
+    93d99da798e3f2cd6a6cd39a249a45f1: { name: "Relíquias",       setor: rua }
+  fallback_setor: diversas
+
+schedule:
+  main: "1-59/5 * * * *"
+  burst: [0s, 40s, 80s]
+  safety_net: "3-59/5 * * * *"
+
+telegram:
+  fechamento_chat: 0
+  lideres_gerais_chat: 0
+  admin_chat: 0
+
+lideres_gerais:
+  count: 4
+  lider_de_rua_can_replace: { lote: fora, setor: rua }
+
+deadlines:
+  internal_margin: 20m
+
+ficha_template: blackout
+
+statuses: # docs/design.md §5.5; confirm: true = needs Fechamento's confirmation unless Fechamento set it
+  - { id: pendente,     name: "Pendente" }
+  - { id: andamento,    name: "Em andamento" }
+  - { id: busca_item,   name: "Em busca de item" }
+  - { id: com_fech,     name: "Entregue à Fechamento", lote_only: true, confirm: true }
+  - { id: entregue,     name: "Entregue",     confirm: true }
+  - { id: pontuada,     name: "Pontuada",     confirm: true, score: true }
+  - { id: nao_pont,     name: "Não pontuada", confirm: true }
+  - { id: nao_entregue, name: "Não entregue", fechamento_only: true }
+
+permissions: # docs/design.md §4
+  lider_setor:      { set_status: [andamento, busca_item, com_fech], report_fora: [entregue, pontuada, nao_pont], conteudo: true, request_entrega: true, assign_subsetor: true }
+  fechamento_setor: { same_as: lider_setor }
+  mesa:             { setor: rua, same_as: lider_setor }
+  lider_geral:      { entregas: true, report_fora: [entregue, pontuada, nao_pont], report_lote: [entregue, pontuada, nao_pont] }
+  lider_rua:        { entregas: true, report_fora: [entregue, pontuada, nao_pont] }
+  fechamento:       { all: true, avisos: true }
