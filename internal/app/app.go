@@ -201,7 +201,19 @@ func (a *App) SetConteudo(ctx context.Context, p db.Person, taskID int64, conteu
 	if len([]rune(conteudo)) > 2000 {
 		return fmt.Errorf("%w: conteúdo longo demais", ErrInvalid)
 	}
-	return a.Store.SetConteudo(ctx, taskID, conteudo, a.Now())
+	if conteudo == c.Conteudo {
+		return nil
+	}
+	if err := a.Store.SetConteudo(ctx, taskID, conteudo, a.Now()); err != nil {
+		return err
+	}
+	a.fichaChanged(ctx, c, "mudou o conteúdo")
+	return nil
+}
+
+func mustMessage(m notify.Message) json.RawMessage {
+	b, _ := json.Marshal(m)
+	return b
 }
 
 // AssignSubsetor puts a task in a subsetor of its setor ("" to clear).
