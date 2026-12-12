@@ -271,7 +271,7 @@ func runCheck(ctx context.Context, args []string, env Env, stdout, stderr io.Wri
 					continue
 				}
 				text := fmt.Sprintf("✅ Teste do ats (%s): este chat recebe <b>%s</b>.", c.Gincana.ID, ch.name)
-				if _, err := tg.Send(ctx, strconv.FormatInt(ch.id, 10), text, ""); err != nil {
+				if _, err := tg.Send(ctx, strconv.FormatInt(ch.id, 10), notify.Message{Text: text}, ""); err != nil {
 					problems = append(problems, fmt.Sprintf("send to %s (%d): %v", ch.name, ch.id, err))
 				} else {
 					fmt.Fprintf(stdout, "sent test message to %s\n", ch.name)

@@ -94,10 +94,10 @@ type fakeTelegram struct {
 	sent []sentMsg
 }
 
-func (f *fakeTelegram) Send(_ context.Context, target, text, replyTo string) (string, error) {
+func (f *fakeTelegram) Send(_ context.Context, target string, msg notify.Message, replyTo string) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.sent = append(f.sent, sentMsg{target, text, replyTo})
+	f.sent = append(f.sent, sentMsg{target, msg.Text, replyTo})
 	return fmt.Sprint(len(f.sent)), nil
 }
 

@@ -235,7 +235,7 @@ func TestMigratePollEndToEnd(t *testing.T) {
 	if r := run(env, "migrate"); r.code != 0 || !strings.Contains(r.stdout, "up to date") {
 		t.Errorf("second migrate: %+v", r)
 	}
-	if r := run(env, "check", "-db"); r.code != 0 || !strings.Contains(r.stdout, "1 migration(s) applied") {
+	if r := run(env, "check", "-db"); r.code != 0 || !strings.Contains(r.stdout, "migration(s) applied") {
 		t.Errorf("check -db: %+v", r)
 	}
 

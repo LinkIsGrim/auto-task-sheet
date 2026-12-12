@@ -56,7 +56,7 @@ func TestTelegramSendOK(t *testing.T) {
 	tg, calls := tgServer(t, func(int, map[string]any) (int, string) {
 		return 200, `{"ok":true,"result":{"message_id":42}}`
 	})
-	id, err := tg.Send(ctx, "-1001", "<b>oi</b>", "7")
+	id, err := tg.Send(ctx, "-1001", Message{Text: "<b>oi</b>"}, "7")
 	if err != nil || id != "42" {
 		t.Fatalf("send: %q %v", id, err)
 	}
@@ -74,7 +74,7 @@ func TestTelegramSendOK(t *testing.T) {
 
 	// No reply, and an unparseable reply id, both send without reply_parameters.
 	for _, reply := range []string{"", "abc"} {
-		tg.Send(ctx, "-1001", "x", reply)
+		tg.Send(ctx, "-1001", Message{Text: "x"}, reply)
 		if _, ok := (*calls)[len(*calls)-1].body["reply_parameters"]; ok {
 			t.Errorf("reply %q should not set reply_parameters", reply)
 		}
@@ -99,7 +99,7 @@ func TestTelegramErrors(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tg, _ := tgServer(t, func(int, map[string]any) (int, string) { return tt.code, tt.resp })
-			_, err := tg.Send(ctx, "-1", "x", "")
+			_, err := tg.Send(ctx, "-1", Message{Text: "x"}, "")
 			var se *SendError
 			if !errors.As(err, &se) {
 				t.Fatalf("want *SendError, got %v", err)
@@ -117,7 +117,7 @@ func TestTelegramErrors(t *testing.T) {
 func TestTelegramNetworkErrorRedactsToken(t *testing.T) {
 	tg := NewTelegram("999:TOPSECRET")
 	tg.BaseURL = "http://127.0.0.1:1"
-	_, err := tg.Send(ctx, "-1", "x", "")
+	_, err := tg.Send(ctx, "-1", Message{Text: "x"}, "")
 	var se *SendError
 	if !errors.As(err, &se) || se.Permanent {
 		t.Fatalf("network errors are transient: %v", err)
@@ -130,7 +130,7 @@ func TestTelegramNetworkErrorRedactsToken(t *testing.T) {
 	}
 
 	tg.BaseURL = "://bad"
-	if _, err := tg.Send(ctx, "-1", "x", ""); !errors.As(err, &se) || !se.Permanent {
+	if _, err := tg.Send(ctx, "-1", Message{Text: "x"}, ""); !errors.As(err, &se) || !se.Permanent {
 		t.Errorf("a malformed URL is permanent: %v", err)
 	}
 	if redact(errors.New("x"), "") == nil {
@@ -140,7 +140,7 @@ func TestTelegramNetworkErrorRedactsToken(t *testing.T) {
 
 func TestTelegramTruncatesLongText(t *testing.T) {
 	tg, calls := tgServer(t, func(int, map[string]any) (int, string) { return 200, `{"ok":true,"result":{"message_id":1}}` })
-	tg.Send(ctx, "-1", strings.Repeat("á", MaxMessageLen+100), "")
+	tg.Send(ctx, "-1", Message{Text: strings.Repeat("á", MaxMessageLen+100)}, "")
 	text := (*calls)[0].body["text"].(string)
 	if n := len([]rune(text)); n != MaxMessageLen || !strings.HasSuffix(text, "…") {
 		t.Errorf("len = %d", n)
@@ -242,10 +242,10 @@ type fakeSender struct {
 	next  int
 }
 
-func (f *fakeSender) Send(_ context.Context, target, text, replyTo string) (string, error) {
+func (f *fakeSender) Send(_ context.Context, target string, msg Message, replyTo string) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.calls = append(f.calls, struct{ target, text, replyTo string }{target, text, replyTo})
+	f.calls = append(f.calls, struct{ target, text, replyTo string }{target, msg.Text, replyTo})
 	if f.fail != nil {
 		if err := f.fail(target, len(f.calls)); err != nil {
 			return "", err
@@ -432,8 +432,8 @@ func TestBackoff(t *testing.T) {
 
 func TestLogSenderAndEnqueueAlert(t *testing.T) {
 	ls := LogSender(quietLog())
-	a, _ := ls.Send(ctx, "x", "y", "")
-	b, _ := ls.Send(ctx, "x", "y", "")
+	a, _ := ls.Send(ctx, "x", Message{Text: "y"}, "")
+	b, _ := ls.Send(ctx, "x", Message{Text: "y"}, "")
 	if a == b || !strings.HasPrefix(a, "dry-") {
 		t.Errorf("ids = %q %q", a, b)
 	}

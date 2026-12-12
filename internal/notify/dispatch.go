@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/linkisgrim/auto-task-sheet/internal/db"
@@ -26,24 +27,28 @@ const (
 
 // Sender delivers one message to one target on one channel.
 type Sender interface {
-	Send(ctx context.Context, target string, text string, replyTo string) (externalID string, err error)
+	Send(ctx context.Context, target string, msg Message, replyTo string) (externalID string, err error)
 }
 
 // SenderFunc adapts a function to Sender.
-type SenderFunc func(ctx context.Context, target, text, replyTo string) (string, error)
+type SenderFunc func(ctx context.Context, target string, msg Message, replyTo string) (string, error)
 
 // Send implements Sender.
-func (f SenderFunc) Send(ctx context.Context, target, text, replyTo string) (string, error) {
-	return f(ctx, target, text, replyTo)
+func (f SenderFunc) Send(ctx context.Context, target string, msg Message, replyTo string) (string, error) {
+	return f(ctx, target, msg, replyTo)
 }
 
 // LogSender "delivers" by logging, for dry runs.
 func LogSender(log *slog.Logger) Sender {
+	var mu sync.Mutex
 	var n int64
-	return SenderFunc(func(_ context.Context, target, text, replyTo string) (string, error) {
+	return SenderFunc(func(_ context.Context, target string, msg Message, replyTo string) (string, error) {
+		mu.Lock()
 		n++
-		log.Info("dry-run message", "target", target, "reply_to", replyTo, "text", text)
-		return "dry-" + strconv.FormatInt(n, 10), nil
+		id := n
+		mu.Unlock()
+		log.Info("dry-run message", "target", target, "reply_to", replyTo, "text", msg.Text, "buttons", len(msg.Buttons))
+		return "dry-" + strconv.FormatInt(id, 10), nil
 	})
 }
 
@@ -144,7 +149,7 @@ func (d *Dispatcher) deliver(ctx context.Context, it db.OutboxItem, maxAttempts 
 	}
 
 	sendCtx, cancel := context.WithTimeout(ctx, timeout)
-	extID, err := sender.Send(sendCtx, it.Target, msg.Text, replyTo)
+	extID, err := sender.Send(sendCtx, it.Target, msg, replyTo)
 	cancel()
 	if err == nil {
 		if err := d.Store.MarkSent(ctx, it.ID, extID, d.Now()); err != nil {

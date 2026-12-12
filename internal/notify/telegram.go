@@ -21,6 +21,26 @@ type Message struct {
 	// ReplyToTask asks the sender to reply to the first message sent about
 	// the same task to the same target, so a task's history stays threaded.
 	ReplyToTask bool `json:"reply_to_task,omitempty"`
+	// Buttons are inline buttons, one slice per row.
+	Buttons [][]Button `json:"buttons,omitempty"`
+}
+
+// Button is an inline button. Data is sent back to the bot when pressed.
+type Button struct {
+	Text string `json:"text"`
+	Data string `json:"data"`
+}
+
+func keyboard(rows [][]Button) map[string]any {
+	kb := make([][]map[string]string, 0, len(rows))
+	for _, row := range rows {
+		r := make([]map[string]string, 0, len(row))
+		for _, b := range row {
+			r = append(r, map[string]string{"text": b.Text, "callback_data": b.Data})
+		}
+		kb = append(kb, r)
+	}
+	return map[string]any{"inline_keyboard": kb}
 }
 
 // SendError is a delivery failure with enough detail to decide what to do.
@@ -62,10 +82,10 @@ type tgResponse struct {
 
 // Send posts an HTML-formatted message to a chat, optionally as a reply.
 // It returns the new message's ID.
-func (t *Telegram) Send(ctx context.Context, chatID string, text string, replyTo string) (string, error) {
+func (t *Telegram) Send(ctx context.Context, chatID string, msg Message, replyTo string) (string, error) {
 	body := map[string]any{
 		"chat_id":              chatID,
-		"text":                 Truncate(text, MaxMessageLen),
+		"text":                 Truncate(msg.Text, MaxMessageLen),
 		"parse_mode":           "HTML",
 		"link_preview_options": map[string]any{"is_disabled": true},
 	}
@@ -75,25 +95,62 @@ func (t *Telegram) Send(ctx context.Context, chatID string, text string, replyTo
 			body["reply_parameters"] = map[string]any{"message_id": id, "allow_sending_without_reply": true}
 		}
 	}
-	b, _ := json.Marshal(body)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.BaseURL+"/bot"+t.Token+"/sendMessage", bytes.NewReader(b))
+	if len(msg.Buttons) > 0 {
+		body["reply_markup"] = keyboard(msg.Buttons)
+	}
+	r, err := t.call(ctx, "sendMessage", body)
 	if err != nil {
-		return "", &SendError{Permanent: true, Err: err}
+		return "", err
+	}
+	return strconv.FormatInt(r.Result.MessageID, 10), nil
+}
+
+// EditMessage replaces a message's text and removes its buttons, e.g. once a
+// report was confirmed from the chat.
+func (t *Telegram) EditMessage(ctx context.Context, chatID, messageID, text string) error {
+	id, err := strconv.ParseInt(messageID, 10, 64)
+	if err != nil {
+		return &SendError{Permanent: true, Err: fmt.Errorf("bad message id %q", messageID)}
+	}
+	_, err = t.call(ctx, "editMessageText", map[string]any{
+		"chat_id": chatID, "message_id": id, "text": Truncate(text, MaxMessageLen),
+		"parse_mode": "HTML", "link_preview_options": map[string]any{"is_disabled": true},
+	})
+	return err
+}
+
+// AnswerCallback acknowledges a button press, optionally with a short toast.
+func (t *Telegram) AnswerCallback(ctx context.Context, callbackID, text string) error {
+	_, err := t.call(ctx, "answerCallbackQuery", map[string]any{"callback_query_id": callbackID, "text": Truncate(text, 200)})
+	return err
+}
+
+// SetWebhook registers the bot's webhook URL and secret.
+func (t *Telegram) SetWebhook(ctx context.Context, url, secret string) error {
+	_, err := t.call(ctx, "setWebhook", map[string]any{"url": url, "secret_token": secret, "allowed_updates": []string{"message", "callback_query"}})
+	return err
+}
+
+func (t *Telegram) call(ctx context.Context, method string, body map[string]any) (tgResponse, error) {
+	b, _ := json.Marshal(body)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.BaseURL+"/bot"+t.Token+"/"+method, bytes.NewReader(b))
+	if err != nil {
+		return tgResponse{}, &SendError{Permanent: true, Err: redact(err, t.Token)}
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := t.Client.Do(req)
 	if err != nil {
 		// Network errors are worth retrying. Never include the URL: it has the token.
-		return "", &SendError{Err: fmt.Errorf("telegram: %w", redact(err, t.Token))}
+		return tgResponse{}, &SendError{Err: fmt.Errorf("telegram: %w", redact(err, t.Token))}
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	var r tgResponse
 	if err := json.Unmarshal(raw, &r); err != nil {
-		return "", &SendError{Err: fmt.Errorf("telegram: HTTP %d, unreadable response", resp.StatusCode)}
+		return tgResponse{}, &SendError{Err: fmt.Errorf("telegram: HTTP %d, unreadable response", resp.StatusCode)}
 	}
 	if r.OK {
-		return strconv.FormatInt(r.Result.MessageID, 10), nil
+		return r, nil
 	}
 	se := &SendError{Err: fmt.Errorf("telegram %d: %s", r.ErrorCode, r.Description)}
 	switch {
@@ -104,7 +161,7 @@ func (t *Telegram) Send(ctx context.Context, chatID string, text string, replyTo
 	case r.ErrorCode == http.StatusBadRequest, r.ErrorCode == http.StatusForbidden, r.ErrorCode == http.StatusNotFound, r.ErrorCode == http.StatusUnauthorized:
 		se.Permanent = true
 	}
-	return "", se
+	return tgResponse{}, se
 }
 
 // redact removes the bot token from an error message.
