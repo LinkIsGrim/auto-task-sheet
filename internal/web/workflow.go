@@ -204,10 +204,11 @@ func (s *Server) packing(w http.ResponseWriter, r *http.Request, p db.Person) {
 }
 
 type fichaData struct {
-	Lote    app.LoteView
-	Gincana string
-	Rows    []db.Card
-	Missing []string
+	Lote      app.LoteView
+	Gincana   string
+	Rows      []db.Card
+	Missing   []string // handed over but without conteúdo
+	NotHanded []string // still with the setor
 }
 
 func (s *Server) ficha(w http.ResponseWriter, r *http.Request, p db.Person) {
@@ -226,6 +227,7 @@ func (s *Server) ficha(w http.ResponseWriter, r *http.Request, p db.Person) {
 	// task-number order, with no blank lines.
 	for _, t := range v.Tasks {
 		if t.Status == config.StatusPendente || t.Status == config.StatusAndamento || t.Status == config.StatusBuscaItem {
+			d.NotHanded = append(d.NotHanded, t.NumberLabel)
 			continue
 		}
 		if strings.TrimSpace(t.Conteudo) == "" {

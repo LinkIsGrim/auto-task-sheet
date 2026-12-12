@@ -12,6 +12,7 @@
 <body>{{with .Data}}
   <h1>FICHA DE LOTE — Lote {{.Lote.Number}}</h1>
   <p class="sub">{{.Gincana}}{{if .Lote.At}} · {{hhmm .Lote.At}}{{end}}{{if .Lote.Place}} · {{.Lote.Place}}{{end}} · Equipe: ____________________</p>
+  {{if .NotHanded}}<div class="warn">Ainda com o setor (fora da ficha): {{range $i, $n := .NotHanded}}{{if $i}}, {{end}}{{$n}}{{end}}</div>{{end}}
   {{if .Missing}}<div class="warn">Sem conteúdo (fora da ficha): {{range $i, $n := .Missing}}{{if $i}}, {{end}}{{$n}}{{end}}</div>{{end}}
   <table>
     <tr><th>Nº</th><th>Tarefa</th><th>Entrega</th></tr>

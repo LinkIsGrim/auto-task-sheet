@@ -61,6 +61,10 @@ func TestLotePages(t *testing.T) {
 	}
 
 	// Ficha print view: only tasks handed over and with conteúdo, flagged otherwise.
+	r = fech.do("GET", "/lotes/1/ficha", nil, false)
+	if !strings.Contains(r.body, "Ainda com o setor (fora da ficha): 010, 011") {
+		t.Errorf("not handed over yet: %s", r.body)
+	}
 	e.store.Pool.Exec(ctx, `UPDATE task SET status = 'com_fech' WHERE id = ANY($1)`, []int64{a, b})
 	r = fech.do("GET", "/lotes/1/ficha", nil, false)
 	if r.StatusCode != 200 || !strings.Contains(r.body, "FICHA DE LOTE — Lote 1") || !strings.Contains(r.body, "1 vídeo") ||
