@@ -105,17 +105,21 @@ func (t *Telegram) Send(ctx context.Context, chatID string, msg Message, replyTo
 	return strconv.FormatInt(r.Result.MessageID, 10), nil
 }
 
-// EditMessage replaces a message's text and removes its buttons, e.g. once a
-// report was confirmed from the chat.
-func (t *Telegram) EditMessage(ctx context.Context, chatID, messageID, text string) error {
+// EditMessage replaces a message's text and buttons (nil removes them), e.g.
+// once a report was confirmed from the chat.
+func (t *Telegram) EditMessage(ctx context.Context, chatID, messageID, text string, buttons [][]Button) error {
 	id, err := strconv.ParseInt(messageID, 10, 64)
 	if err != nil {
 		return &SendError{Permanent: true, Err: fmt.Errorf("bad message id %q", messageID)}
 	}
-	_, err = t.call(ctx, "editMessageText", map[string]any{
+	body := map[string]any{
 		"chat_id": chatID, "message_id": id, "text": Truncate(text, MaxMessageLen),
 		"parse_mode": "HTML", "link_preview_options": map[string]any{"is_disabled": true},
-	})
+	}
+	if len(buttons) > 0 {
+		body["reply_markup"] = keyboard(buttons)
+	}
+	_, err = t.call(ctx, "editMessageText", body)
 	return err
 }
 

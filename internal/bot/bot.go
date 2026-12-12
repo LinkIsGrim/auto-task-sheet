@@ -25,7 +25,7 @@ import (
 // Telegram is what the bot needs from the Bot API.
 type Telegram interface {
 	Send(ctx context.Context, chatID string, msg notify.Message, replyTo string) (string, error)
-	EditMessage(ctx context.Context, chatID, messageID, text string) error
+	EditMessage(ctx context.Context, chatID, messageID, text string, buttons [][]notify.Button) error
 	AnswerCallback(ctx context.Context, callbackID, text string) error
 }
 
@@ -232,6 +232,13 @@ func (b *Bot) callback(ctx context.Context, u Update) {
 	var confirm bool
 	var rest string
 	switch {
+	case strings.HasPrefix(cb.Data, app.CallbackAviso):
+		b.ackAviso(ctx, u, answer)
+		return
+	case strings.HasPrefix(cb.Data, app.CallbackEntregaAceitar), strings.HasPrefix(cb.Data, app.CallbackEntregaACaminho),
+		strings.HasPrefix(cb.Data, app.CallbackEntregaRealizada):
+		b.entregaAction(ctx, u, answer)
+		return
 	case strings.HasPrefix(cb.Data, app.CallbackConfirm):
 		confirm, rest = true, strings.TrimPrefix(cb.Data, app.CallbackConfirm)
 	case strings.HasPrefix(cb.Data, app.CallbackReject):
@@ -285,8 +292,90 @@ func (b *Bot) callback(ctx context.Context, u Update) {
 		}
 		chat := strconv.FormatInt(cb.Message.Chat.ID, 10)
 		msgID := strconv.FormatInt(cb.Message.MessageID, 10)
-		if err := b.TG.EditMessage(ctx, chat, msgID, html.EscapeString(cb.Message.Text)+line); err != nil {
+		if err := b.TG.EditMessage(ctx, chat, msgID, html.EscapeString(cb.Message.Text)+line, nil); err != nil {
 			b.Log.Warn("edit message", "err", err)
 		}
 	}
+}
+
+func (b *Bot) edit(ctx context.Context, cbMsg *Message, line string, buttons [][]notify.Button) {
+	if cbMsg == nil {
+		return
+	}
+	chat := strconv.FormatInt(cbMsg.Chat.ID, 10)
+	msgID := strconv.FormatInt(cbMsg.MessageID, 10)
+	if err := b.TG.EditMessage(ctx, chat, msgID, html.EscapeString(cbMsg.Text)+"\n\n"+line, buttons); err != nil {
+		b.Log.Warn("edit message", "err", err)
+	}
+}
+
+func (b *Bot) ackAviso(ctx context.Context, u Update, answer func(string)) {
+	cb := u.Callback
+	id, err := strconv.ParseInt(strings.TrimPrefix(cb.Data, app.CallbackAviso), 10, 64)
+	if err != nil {
+		answer("Botão inválido.")
+		return
+	}
+	p, err := b.person(ctx, cb.From.ID)
+	if err != nil {
+		answer("Não te conheço. Abra o link do seu convite primeiro.")
+		return
+	}
+	if err := b.App.AckAviso(ctx, p, id); err != nil {
+		answer("Esse aviso não é para você.")
+		return
+	}
+	answer("Ciente 👍")
+	b.edit(ctx, cb.Message, "👍 Ciente", nil)
+}
+
+func (b *Bot) entregaAction(ctx context.Context, u Update, answer func(string)) {
+	cb := u.Callback
+	var action app.EntregaAction
+	var rest string
+	switch {
+	case strings.HasPrefix(cb.Data, app.CallbackEntregaAceitar):
+		action, rest = app.ActionAceitar, strings.TrimPrefix(cb.Data, app.CallbackEntregaAceitar)
+	case strings.HasPrefix(cb.Data, app.CallbackEntregaACaminho):
+		action, rest = app.ActionACaminho, strings.TrimPrefix(cb.Data, app.CallbackEntregaACaminho)
+	default:
+		action, rest = app.ActionRealizada, strings.TrimPrefix(cb.Data, app.CallbackEntregaRealizada)
+	}
+	id, err := strconv.ParseInt(rest, 10, 64)
+	if err != nil {
+		answer("Botão inválido.")
+		return
+	}
+	p, err := b.person(ctx, cb.From.ID)
+	if err != nil {
+		answer("Não te conheço. Abra o link do seu convite primeiro.")
+		return
+	}
+	e, err := b.App.LiderAction(ctx, p, id, action, nil)
+	switch {
+	case errors.Is(err, app.ErrForbidden):
+		answer("Essa entrega não é sua.")
+		return
+	case errors.Is(err, db.ErrConflict):
+		answer("Essa entrega já mudou. Veja no painel.")
+		return
+	case err != nil:
+		b.Log.Error("entrega from telegram", "err", err)
+		answer("Deu erro aqui. Tente pelo painel.")
+		return
+	}
+	answer(app.EntregaStateName(e.State))
+	sid := strconv.FormatInt(e.ID, 10)
+	var buttons [][]notify.Button
+	switch e.State {
+	case app.EntregaAceita:
+		buttons = [][]notify.Button{{{Text: "🚶 A caminho", Data: app.CallbackEntregaACaminho + sid}, {Text: "✅ Realizada", Data: app.CallbackEntregaRealizada + sid}}}
+	case app.EntregaACaminho:
+		buttons = [][]notify.Button{{{Text: "✅ Realizada", Data: app.CallbackEntregaRealizada + sid}}}
+	}
+	line := "Situação: <b>" + app.EntregaStateName(e.State) + "</b>"
+	if e.State == app.EntregaRealizada {
+		line += "\nSe já souber a nota, informe no painel ou mande para a Fechamento."
+	}
+	b.edit(ctx, cb.Message, line, buttons)
 }

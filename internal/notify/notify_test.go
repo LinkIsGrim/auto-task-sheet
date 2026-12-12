@@ -138,6 +138,38 @@ func TestTelegramNetworkErrorRedactsToken(t *testing.T) {
 	}
 }
 
+func TestTelegramEditAndButtons(t *testing.T) {
+	tg, calls := tgServer(t, func(int, map[string]any) (int, string) { return 200, `{"ok":true,"result":{"message_id":9}}` })
+	buttons := [][]Button{{{Text: "Sim", Data: "c:1"}, {Text: "Não", Data: "r:1"}}}
+	if _, err := tg.Send(ctx, "-1", Message{Text: "x", Buttons: buttons}, ""); err != nil {
+		t.Fatal(err)
+	}
+	kb := (*calls)[0].body["reply_markup"].(map[string]any)["inline_keyboard"].([]any)
+	if row := kb[0].([]any); len(row) != 2 || row[1].(map[string]any)["callback_data"] != "r:1" {
+		t.Errorf("keyboard = %v", kb)
+	}
+	if err := tg.EditMessage(ctx, "-1", "9", "novo", buttons); err != nil {
+		t.Fatal(err)
+	}
+	c := (*calls)[1]
+	if c.path != "/bot123:SECRET/editMessageText" || c.body["message_id"] != float64(9) || c.body["reply_markup"] == nil {
+		t.Errorf("edit = %+v", c)
+	}
+	tg.EditMessage(ctx, "-1", "9", "sem botões", nil)
+	if _, ok := (*calls)[2].body["reply_markup"]; ok {
+		t.Error("nil buttons should remove the keyboard")
+	}
+	if err := tg.EditMessage(ctx, "-1", "abc", "x", nil); err == nil {
+		t.Error("bad message id")
+	}
+	if err := tg.AnswerCallback(ctx, "cb", "ok"); err != nil || (*calls)[3].path != "/bot123:SECRET/answerCallbackQuery" {
+		t.Errorf("answer: %v", err)
+	}
+	if err := tg.SetWebhook(ctx, "https://x/hook", "s"); err != nil || (*calls)[4].body["secret_token"] != "s" {
+		t.Errorf("webhook: %v", err)
+	}
+}
+
 func TestTelegramTruncatesLongText(t *testing.T) {
 	tg, calls := tgServer(t, func(int, map[string]any) (int, string) { return 200, `{"ok":true,"result":{"message_id":1}}` })
 	tg.Send(ctx, "-1", Message{Text: strings.Repeat("á", MaxMessageLen+100)}, "")

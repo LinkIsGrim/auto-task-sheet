@@ -25,6 +25,8 @@ type Handler struct {
 	Heartbeat  *heartbeat.Pinger
 	Log        *slog.Logger
 	Timeout    time.Duration // default 50s, under Cloud Scheduler's deadline
+	// Reminders queues due reminders before the outbox is drained (optional).
+	Reminders func(context.Context) (int, error)
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -38,8 +40,18 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), timeout)
 	defer cancel()
+	out := map[string]any{}
+	if h.Reminders != nil {
+		n, err := h.Reminders(ctx)
+		out["reminders"] = n
+		if err != nil {
+			// Reminders failing must not stop delivery of everything else.
+			h.Log.Error("tick reminders", "err", err)
+			out["reminders_error"] = err.Error()
+		}
+	}
 	st, err := h.Dispatcher.Drain(ctx)
-	out := map[string]any{"sent": st.Sent, "retried": st.Retried, "dead": st.Dead}
+	out["sent"], out["retried"], out["dead"] = st.Sent, st.Retried, st.Dead
 	if err != nil {
 		h.Log.Error("tick drain", "err", err)
 		h.Heartbeat.Failure(ctx, err.Error())

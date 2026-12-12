@@ -26,11 +26,12 @@ import (
 var ctx = context.Background()
 
 type fakeTG struct {
-	mu       sync.Mutex
-	sent     []string // "chat: text"
-	edits    []string
-	answers  []string
-	failSend bool
+	mu          sync.Mutex
+	sent        []string // "chat: text"
+	edits       []string
+	answers     []string
+	editButtons [][][]notify.Button
+	failSend    bool
 }
 
 func (f *fakeTG) Send(_ context.Context, chat string, m notify.Message, _ string) (string, error) {
@@ -42,10 +43,11 @@ func (f *fakeTG) Send(_ context.Context, chat string, m notify.Message, _ string
 	}
 	return "1", nil
 }
-func (f *fakeTG) EditMessage(_ context.Context, chat, id, text string) error {
+func (f *fakeTG) EditMessage(_ context.Context, chat, id, text string, buttons [][]notify.Button) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.edits = append(f.edits, chat+"/"+id+": "+text)
+	f.editButtons = append(f.editButtons, buttons)
 	return nil
 }
 func (f *fakeTG) AnswerCallback(_ context.Context, id, text string) error {
@@ -319,6 +321,90 @@ func TestConfirmButtons(t *testing.T) {
 	e.post(callback(900, "c:999999", "x"), "s3cret")
 	if a := e.tg.answers; a[len(a)-1] != "Deu erro aqui. Tente pelo painel." {
 		t.Errorf("unknown report: %v", a[len(a)-1])
+	}
+}
+
+func TestAvisoButton(t *testing.T) {
+	e := newEnv(t)
+	fech := e.person("Fê", 900, domain.Grant{Role: config.RoleFechamento})
+	e.person("Gui", 300, domain.Grant{Role: config.RoleLiderGeral})
+	id, _, err := e.b.App.SendAviso(ctx, fech, "Reunião", false, app.AvisoTarget{All: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.post(callback(300, fmt.Sprint(app.CallbackAviso, id), "Reunião"), "s3cret")
+	if e.tg.answers[len(e.tg.answers)-1] != "Ciente 👍" || !strings.Contains(e.tg.edits[0], "👍 Ciente") {
+		t.Errorf("ack: %v %v", e.tg.answers, e.tg.edits)
+	}
+	rs, _ := e.store.AvisoRecipients(ctx, id)
+	if rs[0].AckedAt == nil {
+		t.Error("not recorded")
+	}
+	// Not a recipient (the sender), stranger, bad id.
+	e.post(callback(900, fmt.Sprint(app.CallbackAviso, id), "x"), "s3cret")
+	e.post(callback(5, fmt.Sprint(app.CallbackAviso, id), "x"), "s3cret")
+	e.post(callback(300, app.CallbackAviso+"x", "x"), "s3cret")
+	a := e.tg.answers
+	if a[len(a)-3] != "Esse aviso não é para você." || !strings.Contains(a[len(a)-2], "Não te conheço") || a[len(a)-1] != "Botão inválido." {
+		t.Errorf("errors: %v", a[len(a)-3:])
+	}
+}
+
+func TestEntregaButtons(t *testing.T) {
+	e := newEnv(t)
+	fech := e.person("Fê", 900, domain.Grant{Role: config.RoleFechamento})
+	lider := e.person("Leo", 100, domain.Grant{Role: config.RoleLiderSetor, Setor: "artistica"})
+	lg := e.person("Gui", 300, domain.Grant{Role: config.RoleLiderGeral})
+	e.person("Gabi", 301, domain.Grant{Role: config.RoleLiderGeral})
+	id := task(t, e, 20)
+	ent, err := e.b.App.RequestEntrega(ctx, lider, id, "Quadra", nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.b.App.AssignEntrega(ctx, fech, ent.ID, lg.ID); err != nil {
+		t.Fatal(err)
+	}
+	press := func(from int64, data string) string {
+		e.post(callback(from, data, "Entrega para você"), "s3cret")
+		return e.tg.answers[len(e.tg.answers)-1]
+	}
+	if got := press(301, fmt.Sprint(app.CallbackEntregaAceitar, ent.ID)); got != "Essa entrega não é sua." {
+		t.Errorf("other LG: %q", got)
+	}
+	if got := press(300, fmt.Sprint(app.CallbackEntregaAceitar, ent.ID)); got != "Aceita" {
+		t.Fatalf("accept: %q", got)
+	}
+	// After accepting, the remaining steps stay as buttons.
+	last := e.tg.editButtons[len(e.tg.editButtons)-1]
+	if len(last) != 1 || len(last[0]) != 2 || !strings.Contains(e.tg.edits[len(e.tg.edits)-1], "Situação: <b>Aceita</b>") {
+		t.Errorf("buttons after accept: %v", last)
+	}
+	press(300, fmt.Sprint(app.CallbackEntregaACaminho, ent.ID))
+	if last := e.tg.editButtons[len(e.tg.editButtons)-1]; len(last[0]) != 1 {
+		t.Errorf("buttons a caminho: %v", last)
+	}
+	if got := press(300, fmt.Sprint(app.CallbackEntregaRealizada, ent.ID)); got != "Realizada" {
+		t.Errorf("done: %q", got)
+	}
+	if last := e.tg.editButtons[len(e.tg.editButtons)-1]; last != nil {
+		t.Errorf("no buttons once done: %v", last)
+	}
+	if got := press(300, fmt.Sprint(app.CallbackEntregaACaminho, ent.ID)); got != "Essa entrega já mudou. Veja no painel." {
+		t.Errorf("stale: %q", got)
+	}
+	if got := press(5, fmt.Sprint(app.CallbackEntregaAceitar, ent.ID)); !strings.Contains(got, "Não te conheço") {
+		t.Errorf("stranger: %q", got)
+	}
+	if got := press(300, app.CallbackEntregaAceitar+"x"); got != "Botão inválido." {
+		t.Errorf("bad id: %q", got)
+	}
+	if got := press(300, app.CallbackEntregaAceitar+"99999"); got != "Deu erro aqui. Tente pelo painel." {
+		t.Errorf("unknown: %q", got)
+	}
+	// The delivery reported "Entregue" for Fechamento to confirm.
+	c, _ := e.store.Card(ctx, e.cfg.Gincana.ID, id)
+	if c.PendingTo != "entregue" {
+		t.Errorf("report: %+v", c)
 	}
 }
 

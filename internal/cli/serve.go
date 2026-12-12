@@ -97,7 +97,8 @@ func runServe(ctx context.Context, args []string, env Env, stdout, stderr io.Wri
 		}
 	}
 	if secret := env(EnvTickSecret); secret != "" {
-		extra["POST /tick"] = &tick.Handler{Secret: secret, Dispatcher: disp, Heartbeat: heartbeat.New(env(EnvTickHeartbeat)), Log: log}
+		extra["POST /tick"] = &tick.Handler{Secret: secret, Dispatcher: disp, Heartbeat: heartbeat.New(env(EnvTickHeartbeat)), Log: log,
+			Reminders: a.Reminders}
 	}
 
 	ln, err := net.Listen("tcp", *addr)
