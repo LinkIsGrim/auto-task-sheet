@@ -1,0 +1,22 @@
+# Secrets and local config
+*.env
+.env*
+secrets/
+*.keystore
+*.jks
+google-services.json
+service-account*.json
+
+# Local state
+*.db
+*.db-*
+/state/
+/archive/
+
+# Build output
+/bin/
+/dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
