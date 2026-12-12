@@ -1,0 +1,91 @@
+{{template "head" .}}
+{{template "task-body" .}}
+{{template "foot" .}}
+
+{{define "task-body"}}
+{{with .Data}}
+<div id="task" class="task" data-live-task="{{.Card.ID}}" hx-get="/tarefas/{{.Card.ID}}?partial=1" hx-trigger="refresh" hx-swap="outerHTML">
+  <p><a href="/quadro">← Quadro</a></p>
+  <h1><span class="num">{{.Card.NumberLabel}}</span> {{.Card.Title}}</h1>
+  <p class="meta" style="--setor: #{{.Card.SetorColor}}"><span class="dot"></span>
+    {{.Card.SetorName}}{{if .Card.Subsetor}} · {{.Card.Subsetor}}{{end}}
+    {{if .Card.CategoriaName}} · {{.Card.CategoriaName}}{{else}} · categoria não mapeada{{end}}
+    · {{if .Card.Lote}}Lote {{.Card.Lote}}{{else}}Fora de Lote{{end}}
+    · revisão {{.Task.Revision}}{{if .Task.PostedAt}} · postada {{time .Task.PostedAt}}{{end}}
+  </p>
+  <p class="status">Status: <strong>{{statusName .Card.Status}}</strong>
+    {{if .Card.Points}} · {{deref .Card.Points}} pts{{end}}
+    {{if .Card.MaxPoints}} · máx. {{deref .Card.MaxPoints}}{{end}}</p>
+  {{if .Card.HasPending}}<p class="pending-note">⏳ {{.Card.PendingBy}} reportou {{statusName .Card.PendingTo}}{{if .Card.PendingPoints}} ({{deref .Card.PendingPoints}} pts){{end}}. Aguardando a Fechamento.</p>{{end}}
+
+  {{if .Card.Options}}
+  <form class="box" hx-post="/tarefas/{{.Card.ID}}/status" hx-target="#task" hx-swap="outerHTML" method="post" action="/tarefas/{{.Card.ID}}/status">
+    <input type="hidden" name="seen" value="{{.Card.Status}}">
+    <label>Mudar para
+      <select name="to" required>
+        {{range .Card.Options}}<option value="{{.ID}}">{{.Name}}{{if isReport .Decision}} (vai para a Fechamento confirmar){{end}}</option>{{end}}
+      </select>
+    </label>
+    <label>Pontos <input type="number" name="points" min="0" inputmode="numeric" placeholder="só para Pontuada"></label>
+    <label>Observação <input type="text" name="note" maxlength="300"></label>
+    <button class="primary">Salvar</button>
+  </form>
+  {{end}}
+
+  {{if .Card.Lote}}
+  <section class="box">
+    <h2>Conteúdo da entrega (ficha de lote)</h2>
+    {{if .CanConteudo}}
+    <form hx-post="/tarefas/{{.Card.ID}}/conteudo" hx-target="#task" hx-swap="outerHTML" method="post" action="/tarefas/{{.Card.ID}}/conteudo">
+      <textarea name="conteudo" rows="2" maxlength="2000" placeholder="Exatamente o que vai na caixa, como vai escrito na ficha">{{.Card.Conteudo}}</textarea>
+      <button>Salvar conteúdo</button>
+    </form>
+    {{else}}<p>{{if .Card.Conteudo}}{{.Card.Conteudo}}{{else}}—{{end}}</p>{{end}}
+    <p class="meta">Embalada: {{if .Card.Embalada}}sim{{else}}não{{end}} · Conferida: {{if .Card.Conferida}}sim{{else}}não{{end}}</p>
+  </section>
+  {{end}}
+
+  {{if or .CanSubsetor .CanMove}}
+  <section class="box row">
+    {{if .CanSubsetor}}
+    <form hx-post="/tarefas/{{.Card.ID}}/subsetor" hx-target="#task" hx-swap="outerHTML" method="post" action="/tarefas/{{.Card.ID}}/subsetor">
+      <label>Subsetor <select name="subsetor"><option value="">—</option>
+        {{range subsetores .Card.Setor}}<option{{if eq . $.Data.Card.Subsetor}} selected{{end}}>{{.}}</option>{{end}}
+      </select></label><button>Salvar</button>
+    </form>
+    {{end}}
+    {{if .CanMove}}
+    <form hx-post="/tarefas/{{.Card.ID}}/setor" hx-target="#task" hx-swap="outerHTML" method="post" action="/tarefas/{{.Card.ID}}/setor">
+      <label>Setor <select name="setor">{{range .Setores}}<option value="{{.ID}}"{{if eq .ID $.Data.Card.Setor}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      <button>Mover</button>
+    </form>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{with .Task.Parsed}}
+  <section class="box">
+    {{if .DeliveryText}}<p><strong>Entrega:</strong> {{.DeliveryText}}</p>{{end}}
+    {{if .ScoringText}}<p><strong>Pontuação:</strong> {{.ScoringText}}</p>{{end}}
+    {{if .Instructions}}<p><strong>Instruções:</strong> {{.Instructions}}</p>{{end}}
+    {{if .Body}}<div class="body">{{.Body}}</div>{{end}}
+    {{if .ImageURLs}}<p>{{range .ImageURLs}}<a href="{{.}}" target="_blank" rel="noopener">imagem</a> {{end}}</p>{{end}}
+  </section>
+  {{end}}
+  <p><a href="{{.Task.Link}}" target="_blank" rel="noopener">Abrir no site da organizadora ↗</a></p>
+
+  <section class="box">
+    <h2>Histórico</h2>
+    <ol class="history">
+      {{range .History}}
+      <li>{{timeV .CreatedAt}} · {{if .PersonName}}{{.PersonName}}{{else}}sistema{{end}}:
+        {{statusName .From}} → <strong>{{statusName .To}}</strong>{{if .Points}} ({{deref .Points}} pts){{end}}
+        {{if eq .Kind "report"}}<em>relato{{if .Resolution}}, {{.Resolution}}{{if .ResolvedBy}} por {{.ResolvedBy}}{{end}}{{else}}, aguardando{{end}}</em>{{end}}
+        {{if .Note}}<br>“{{.Note}}”{{end}}{{if .RejectReason}}<br>Motivo: {{.RejectReason}}{{end}}
+      </li>
+      {{else}}<li>Nenhuma mudança ainda.</li>{{end}}
+    </ol>
+  </section>
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,23 @@
+{{template "head" .}}
+<form class="filters" method="get" action="/quadro" hx-get="/quadro/colunas" hx-target="#board" hx-swap="outerHTML" hx-trigger="change" hx-push-url="false">
+  {{with .Data.Filter}}
+  <label>Setor
+    <select name="setor">
+      <option value="">Todos</option>
+      {{range $.Data.Setores}}<option value="{{.ID}}"{{if eq .ID $.Data.Filter.Setor}} selected{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </label>
+  <label>Lote
+    <select name="lote">
+      <option value="">Todos</option>
+      <option value="lote"{{if eq .Lote "lote"}} selected{{end}}>Só lote</option>
+      <option value="fora"{{if eq .Lote "fora"}} selected{{end}}>Fora de Lote</option>
+      {{range $.Data.Lotes}}<option value="{{.}}"{{if eq (printf "%d" .) $.Data.Filter.Lote}} selected{{end}}>Lote {{.}}</option>{{end}}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="pendentes" value="1"{{if .Pendentes}} checked{{end}}> A confirmar</label>
+  <noscript><button>Filtrar</button></noscript>
+  {{end}}
+</form>
+{{template "columns" .}}
+{{template "foot" .}}

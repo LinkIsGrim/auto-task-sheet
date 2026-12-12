@@ -1,0 +1,32 @@
+{{define "head"}}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · ats</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/vendor/htmx-2.0.4.min.js" defer></script>
+<script src="/static/vendor/sortable-1.15.6.min.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+{{if .Person.ID}}
+<header class="top">
+  <a class="brand" href="/quadro">ats</a>
+  <nav>
+    <a href="/quadro">Quadro</a>
+    {{if .IsFech}}<a href="/confirmar">A confirmar{{if .Pending}} <span class="badge">{{.Pending}}</span>{{end}}</a>
+    <a href="/admin/categorias">Categorias</a>{{end}}
+  </nav>
+  <form method="post" action="/sair" class="who"><span>{{.Person.Name}}</span><button class="link">Sair</button></form>
+</header>
+{{end}}
+<main>
+{{end}}
+
+{{define "foot"}}
+</main>
+<div id="toasts" aria-live="polite"></div>
+</body>
+</html>
+{{end}}

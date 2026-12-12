@@ -1,0 +1,15 @@
+{{template "head" .}}
+<section class="login">
+  <h1>ats · gincana</h1>
+  {{with .Data}}
+    {{if .Error}}
+      <p class="error">{{.Error}}</p>
+    {{else}}
+      <p>Entrar como <strong>{{.Name}}</strong>?</p>
+      <form method="post" action="{{.Action}}"><button class="primary">Entrar</button></form>
+    {{end}}
+  {{else}}
+    <p>Para entrar, abra o link do seu convite ou mande <code>/painel</code> para o bot no Telegram.</p>
+  {{end}}
+</section>
+{{template "foot" .}}

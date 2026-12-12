@@ -1,0 +1,22 @@
+{{template "head" .}}
+<h1>A confirmar</h1>
+{{template "confirm-list" .}}
+{{template "foot" .}}
+
+{{define "confirm-list"}}
+<div id="confirm" hx-get="/confirmar" hx-trigger="refresh" hx-swap="outerHTML" data-live-all>
+  {{range .Data}}
+  <article class="report" style="--setor: #{{.Card.SetorColor}}">
+    <div><a href="/tarefas/{{.Card.ID}}"><span class="num">{{.Card.NumberLabel}}</span> {{.Card.Title}}</a>
+      <span class="meta">{{.Card.SetorName}} · {{if .Card.Lote}}Lote {{.Card.Lote}}{{else}}Fora de Lote{{end}}</span></div>
+    <div>{{.Report.PersonName}} reporta: {{statusName .Report.From}} → <strong>{{statusName .Report.To}}</strong>{{if .Report.Points}} ({{deref .Report.Points}} pts{{if .Card.MaxPoints}} de {{deref .Card.MaxPoints}}{{end}}){{end}}
+      <span class="meta">{{timeV .Report.CreatedAt}}</span>{{if .Report.Note}}<br>“{{.Report.Note}}”{{end}}</div>
+    <div class="actions">
+      <form hx-post="/relatos/{{.Report.ID}}/confirmar" hx-target="#confirm" hx-swap="outerHTML" method="post" action="/relatos/{{.Report.ID}}/confirmar"><button class="primary">✅ Confirmar</button></form>
+      <form hx-post="/relatos/{{.Report.ID}}/rejeitar" hx-target="#confirm" hx-swap="outerHTML" method="post" action="/relatos/{{.Report.ID}}/rejeitar">
+        <input name="motivo" placeholder="Motivo" maxlength="300"><button>❌ Rejeitar</button></form>
+    </div>
+  </article>
+  {{else}}<p class="empty">Nada para confirmar. 🎉</p>{{end}}
+</div>
+{{end}}
