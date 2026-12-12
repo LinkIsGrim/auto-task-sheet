@@ -1,6 +1,6 @@
 # auto-task-sheet v2: design
 
-Status: draft for review (revised 2026-12-12). Replaces the 2025 sniffer, the unbuilt gRPC API server and the unbuilt web UI.
+Status: draft, implementation started (revised 2026-12-12). Replaces the 2025 sniffer, the 2025 Vikunja setup, and the unbuilt gRPC API server and web UI.
 
 ## 1. Context: how a gincana is organized
 
@@ -34,7 +34,7 @@ Status: draft for review (revised 2026-12-12). Replaces the 2025 sniffer, the un
 - Setores report progress, delivery and scores themselves; **Fechamento confirms** outcomes and is notified of every change.
 - Fechamento **allocates Líderes Gerais / de Rua** to deliveries, and they get their assignments on their phones.
 - Fechamento can send **avisos** centrally to everyone, to setores or to roles, and see who acknowledged them.
-- Fechamento has a visual board (Vikunja) and a correct **placar** per setor, per lote and overall.
+- Fechamento has one web panel with everything: a visual kanban board, deliveries, lotes, avisos and a correct **placar** per setor, per lote and overall.
 - An **archive** (raw page, PDF snapshot, parsed data) survives anything else going wrong.
 
 ### Priorities
@@ -47,7 +47,7 @@ Status: draft for review (revised 2026-12-12). Replaces the 2025 sniffer, the un
 
 - Anything for common team members.
 - Serving more than one equipe (no multi-tenant isolation).
-- A custom web UI. Fechamento uses Vikunja; everyone else uses the app or Telegram.
+- A general-purpose task manager. The panel only does what a gincana needs.
 - Live location tracking of Líderes Gerais. Places are free text (or a maps link).
 - Mapeamento tooling (Rua's photo library and matching). Possible later; the archive keeps task images so it stays an option.
 - LLM-based extraction. Parsing is deterministic; an LLM may later add summaries, never on the critical path.
@@ -80,7 +80,7 @@ People are registered by **invite code** from the admin (`ats invite --role lide
 | **Mesa** (Rua) | Rua's tasks; delivery assignments for Rua tasks | Rua's operational HQ: by default the same permissions as a Líder de Setor, scoped to Rua (working statuses, conteúdo, reports, delivery requests) | App or Telegram |
 | **Líder Geral** | **Their delivery assignments** (task, place, time); Lote deliveries | Accept an assignment; mark "a caminho" / "entregue"; **report** outcomes and scores (Fora de Lote and Lote); set own availability; **enter lote times and places** (announced to them in person) | App or Telegram |
 | **Líder de Rua** | Same as Líder Geral, only for Fora de Lote **Rua** tasks | Same as Líder Geral, for those tasks | App or Telegram |
-| **Fechamento** | **Everything**: all tasks, all status changes and reports, delivery requests, reminders, placar | Everything: confirm or reject reports; **assign Líderes Gerais / de Rua** (always Fechamento's call); manage lotes, packing and the Ficha de Lote; **send avisos**; remap categorias and move tasks between setores; set any status | Vikunja (LAN), plus app or Telegram on the go |
+| **Fechamento** | **Everything**: all tasks, all status changes and reports, delivery requests, reminders, placar | Everything: confirm or reject reports; **assign Líderes Gerais / de Rua** (always Fechamento's call); manage lotes, packing and the Ficha de Lote; **send avisos**; remap categorias and move tasks between setores; set any status | Web panel, plus app or Telegram on the go |
 | **Admin** | Operational alerts | Invites, roles, manual task injection | Admin Telegram chat, CLI |
 
 These defaults are configurable per gincana (§10).
@@ -177,7 +177,7 @@ A report is stored as a **pending report** next to the confirmed status. The tas
 
 - Each task has max points (parsed) and obtained points (confirmed).
 - The placar is computed from the database: total, per setor, per categoria, per lote, plus "pending" (delivered, not yet scored), like the 2015 Pontuação tab.
-- Shown as: a long-lived **"📊 Placar" card in Vikunja**, rewritten on every confirmed score; `/placar` in Telegram; a placar screen in the app.
+- Shown as: a Placar page in the web panel (live); `/placar` in Telegram; a placar screen in the app.
 
 ### 5.7 Deadlines and reminders
 
@@ -201,35 +201,29 @@ Fechamento (and the admin) can send notices centrally instead of someone typing 
 ┌──────────────────────────── GCP (cloud) ────────────────────────────┐
 │                                                                     │
 │  Cloud Scheduler                                                    │
-│   1-59/5, 3-59/5 ──► Cloud Run Job "poll"  ──► organizadora website │
-│   * * * * *  ──────► api /tick (reminders, escalations, retries)    │
+│   1-59/5, 3-59/5 ──► Cloud Run Job "ats poll" ──► organizadora site │
+│   * * * * *  ──────► ats serve /tick (reminders, escalations,       │
+│                                       outbox retries)               │
 │                                                                     │
-│  Cloud Run service "api" (scale to zero)                            │
+│  Cloud Run service "ats serve"                                      │
+│   ◄── browsers: web panel (Fechamento, leaders, iOS users)          │
 │   ◄── Telegram webhook (commands, inline buttons)                   │
-│   ◄── Android app (tasks, reports, deliveries, confirmations)       │
-│   ◄── relay (event feed, Vikunja changes)                           │
+│   ◄── Android app (JSON API)                                        │
 │   ──► Telegram, FCM                                                 │
 │                                                                     │
-│  Cloud SQL Postgres ◄── poll, api                                   │
+│  Cloud SQL Postgres ◄── poll, serve                                 │
 │  Cloud Storage: archive/, backups/, apk/                            │
-└─────────────────────────────▲───────────────────────────────────────┘
-                              │ outbound HTTPS only
-┌──────────────── HQ LAN (Raspberry Pi / laptop) ─────────────────────┐
-│   relay ◄─ Vikunja webhooks (localhost)                             │
-│     │                                                               │
-│     ▼                                                               │
-│   Vikunja (SQLite) ◄── Fechamento's browsers                        │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-One Go binary, `ats`, with subcommands: `ats poll` (the job), `ats serve` (the api), `ats relay` (LAN), plus admin commands. One build, one image.
+One Go binary, `ats`, with subcommands: `ats poll` (the scheduled job), `ats serve` (web panel, JSON API, Telegram webhook, tick), plus admin commands. One build, one image. No self-hosted machines.
 
 Consequences:
 
-- If HQ loses power or internet, **task notifications, reports and delivery assignments keep working** from the cloud. Vikunja catches up when the Pi is back; Fechamento can work from the app or Telegram meanwhile.
+- Everything is reachable from anywhere: HQ's network, mobile data, any phone. HQ losing power or internet only affects the people at HQ, who can switch to mobile data.
 - If the poller fails, the heartbeat stops and the admin is alerted (§9).
-- The LAN side needs no tunnel, port forwarding, public IP or domain.
-- The database is the single source of truth. Vikunja, Telegram and the app are views and inputs.
+- The database is the single source of truth. The panel, Telegram and the app are views and inputs over the same rules.
+- During the event `ats serve` keeps one instance always running (no cold starts, live updates stay connected); outside it, it scales to zero.
 
 ## 7. Components
 
@@ -267,8 +261,8 @@ Blackout posts on 5-minute marks (HH:00, :05, :10, …).
 3. **Diff.** New organizer ID for a known task number = new revision. Unknown number = new task. Record immediately (rule 1, §8).
 4. **Fetch + archive** each new task/revision with its own timeout: raw page and its embedded images, plus a PDF snapshot via headless Chrome (best-effort, retried next run on failure).
 5. **Parse** (§7.3): `ok`, `partial` or `failed`.
-6. **Enqueue** notifications for the setor's leaders and Fechamento, and an `event` for the relay.
-7. **Deliver**: drain the outbox (also drained by `api /tick` every minute). A revision **replies to** the original Telegram message.
+6. **Enqueue** notifications for the setor's leaders and Fechamento.
+7. **Deliver**: drain the outbox (also drained by `/tick` every minute). A revision **replies to** the original Telegram message.
 8. **Heartbeat** to the dead-man service with success or failure.
 
 Delivery is at-least-once: a crash between "Telegram accepted" and "marked sent" can duplicate one message. Acceptable; losing one is not.
@@ -300,28 +294,27 @@ Rules:
 - Tested against `testdata/blackout/` (HTML fixtures, Wayback captures). The 2024 PDFs there are browser printouts of Blackout's HTML pages, layout reference only.
 - Blackout specifics: the task list's categoria column is an icon, so the source lists **per categoria** (11 small requests) and cross-checks with `todos`.
 
-### 7.4 API (`ats serve`, Cloud Run service)
+### 7.4 Server (`ats serve`, Cloud Run service)
 
-Scales to zero; Go cold starts are about a second, fine for button presses and app requests.
-
-- **Telegram webhook:** commands (`/start <invite>`, `/placar`, `/lote`, `/livre` / `/indisponivel` for líderes gerais,  `/aviso`, `/tarefa <link>` for manual injection, `/status`) and inline-button callbacks (status, reports, delivery requests, assignments, confirmations).
-- **App endpoints:** redeem invite, register FCM token, tasks for my setor, status changes and reports, delivery requests, my assignments (Líder Geral / de Rua), availability, Fechamento's confirm/reject, assign and avisos, acknowledgments, placar, test push, device health.
-- **Relay endpoints:** event feed after a cursor; changes Fechamento made in Vikunja.
+- **Web panel** (§7.8), server-rendered.
+- **Telegram webhook:** commands (`/start <invite>`, `/placar`, `/lote`, `/livre` / `/indisponivel` for líderes gerais, `/aviso`, `/tarefa <link>` for manual injection, `/status`) and inline-button callbacks (status, reports, delivery requests, assignments, confirmations).
+- **JSON API for the Android app:** redeem invite, register FCM token, tasks for my setor, status changes and reports, delivery requests, my assignments, availability, Fechamento's confirm/reject, assign and avisos, acknowledgments, placar, test push, device health.
 - **`/tick`** (Cloud Scheduler, every minute): reminders, escalations, outbox retries.
-- Auth: Telegram webhook secret header; app and relay use per-device / per-relay bearer tokens issued at invite redemption, stored hashed.
+- Auth: Telegram webhook secret header; the app uses per-device bearer tokens issued at invite redemption; the web panel uses a session cookie, logged in via a one-time link sent by the bot or the app (no passwords). Tokens stored hashed.
+- All writes go through one domain layer that enforces §4 and §5, whatever the channel.
 
 ### 7.5 Main flows
 
-**New task.** Poller records it → Líderes de Setor and Fechamentos de Setor of its setor, and Fechamento, get it (app "Novas tarefas" channel / setor Telegram chat) → Vikunja card appears.
+**New task.** Poller records it → Líderes de Setor and Fechamentos de Setor of its setor, and Fechamento, get it (app "Novas tarefas" channel / setor Telegram chat) → the card appears live on the panel.
 
-**Working on it.** The setor moves it through Em andamento / Em busca de item from the app or Telegram buttons → Fechamento is notified → the Vikunja card moves.
+**Working on it.** The setor moves it through Em andamento / Em busca de item from the panel, the app or Telegram buttons → Fechamento is notified → the card moves on everyone's board.
 
 **Fora de Lote delivery.**
 1. The setor (Líder de Setor, Fechamento de Setor or Mesa) requests a delivery (place, earliest time, notes).
 2. Fechamento gets the request with the list of free Líderes Gerais (and Líderes de Rua for Rua tasks) and assigns one, in the app or Telegram.
 3. The assigned líder gets a loud notification (task, place, time, link), accepts, marks "a caminho", then "realizada" and reports the score if known.
 4. The task becomes Entregue (and Pontuada / Não pontuada if a score was reported), pending Fechamento's confirmation.
-5. Fechamento confirms with a button, or by moving the Vikunja card. The setor and the líder are notified; the placar updates.
+5. Fechamento confirms with a button (panel, app or Telegram). The setor and the líder are notified; the placar updates.
 
 **Score known later** (judged work): the setor reports it when it comes out; Fechamento confirms.
 
@@ -331,7 +324,7 @@ Scales to zero; Go cold starts are about a second, fine for button presses and a
 3. Fechamento packs and checks each task (embalada, conferida) against the lote checklist; reminders escalate as the lote time approaches.
 4. The responsável prints the Ficha de Lote draft and transcribes it by hand (two copies), then marks it `transcrita`. Later changes to the lote raise an alert.
 5. Delivery, without devices. Afterwards, Fechamento (or the Líder Geral, confirmed by Fechamento) marks the lote delivered: packed and checked tasks become Entregue, the rest Não entregue. The photo of the signed ficha is attached.
-6. When results come out, Fechamento records scores per task (app, Telegram, or a `/pontos 350` comment on the Vikunja card).
+6. When results come out, Fechamento records scores per task (panel, app or Telegram).
 
 ### 7.6 Telegram
 
@@ -382,24 +375,20 @@ Native Kotlin, `minSdk` 28 (Android 9), distributed as a signed `.apk`.
 - **Android developer verification (Brazil, since 30 Sep 2026):** we use Google's free **limited distribution** account, assuming its device cap is **50** (reported raised from 20; not confirmed). Up to ~30 users fits. If the cap turns out to be 20: app for Líderes Gerais / de Rua and Fechamento first (they depend on loud, timely notifications the most), Telegram for the rest; or full verification.
 - Full-screen intents need a user grant on Android 14+; not in v1.
 
-### 7.8 Relay (`ats relay`, LAN)
+### 7.8 Web panel
 
-Runs next to Vikunja on the Pi or a laptop. Talks to the api over outbound HTTPS, and to Vikunja on localhost.
+Server-rendered HTML from `ats serve` (Go `html/template`), with **htmx** for partial updates, **Server-Sent Events** for live updates without refreshing, and **SortableJS** for drag and drop. No frontend build step; static assets are embedded in the binary. Works on phones (iOS users get the panel instead of an app).
 
-- **Feed → Vikunja** (every ~10s): new tasks, revisions, confirmed status changes, pending reports, delivery state and assigned líder, scores, placar.
-- **Vikunja → api** (webhooks on localhost): card moved to another bucket, `/pontos N` comments. A card move by a Fechamento member counts as a confirmation.
-- **Backups** of Vikunja's SQLite and files to Cloud Storage every N minutes; keep the last K.
-- **Heartbeat** to its own dead-man check.
-- Idempotent and resumable: cursor and the task ↔ card mapping live in Postgres via the api, so a replacement Pi or laptop picks up where the last one left off.
+What each role sees follows §4. Pages:
 
-### 7.9 Vikunja (LAN)
-
-- Vikunja ≥ 2.x, arm64, SQLite, local files (backed up by the relay).
-- Individual accounts for Fechamento; one bot user + API token for the relay.
-- `ats relay bootstrap` creates, idempotently from config: one project per gincana; kanban buckets = statuses (§5.5); colored labels per setor, categoria, lote, plus "Fora de Lote" and "⏳ a confirmar"; saved filters per lote and per setor; a table view sorted by due date ("próximas tarefas"); the **Placar** card.
-- Each card: title `NNN - Título`; description with parsed fields, link, points (obtained/max), delivery state and assigned líder, revision history; due date and reminder at the internal deadline; labels; PDF attachment.
-- Fechamento owns buckets and comments. The relay only moves a card when a status was set or confirmed elsewhere (app/Telegram), and on revisions updates description, dates, labels, attachments and comments what changed.
-- Delivery assignment lives in the app/Telegram, not in Vikunja; Vikunja shows it on the card.
+- **Quadro** (kanban): columns = statuses (§5.5), cards colored by setor with number, title, categoria, lote / Fora de Lote, deadline countdown, points, pending-report badge, assigned líder. Filters: setor, subsetor, lote, Fora de Lote, "a confirmar", "próximas" (internal deadline within 15 / 30 / 60 min, like 2015's "Próximas tarefas"). Dragging a card is a status change and goes through the same rules: a move you're not allowed to make snaps back, a move that needs confirmation becomes a pending report.
+- **Tarefa**: everything about a task: parsed fields, link, task images, PDF, revisions with what changed, status history, reports, delivery, conteúdo (Lote), setor/subsetor reassignment.
+- **A confirmar** (Fechamento): pending receipts and reports, confirm / reject with reason.
+- **Entregas** (Fechamento): requests, líderes gerais with free / busy until / indisponível, assignment with conflict warnings, active deliveries.
+- **Lotes**: time, place, Líder Geral, responsável; checklist (conteúdo, embalada, conferida); **Ficha de Lote** print view; ficha state; upload of the signed-ficha photo.
+- **Placar**: total, per setor, categoria and lote, pending.
+- **Avisos**: send (Fechamento) and history with who acknowledged.
+- **Admin**: categoria → setor mapping on the spot, people, roles and invites, scrape runs and health.
 
 ### 7.10 Archive
 
@@ -407,10 +396,10 @@ Runs next to Vikunja on the Pi or a laptop. Talks to the api over outbound HTTPS
 
 ## 8. Reliability rules
 
-1. **Discovery is never blocked** by fetching, parsing, Chrome, notifications, the api or Vikunja. "Task N exists" is recorded first.
+1. **Discovery is never blocked** by fetching, parsing, Chrome, notifications or the server. "Task N exists" is recorded first.
 2. **Every external call has a timeout.** No `http.DefaultClient`, no `Must*`.
 3. **No panics cross a task or request boundary.**
-4. **Degrade, don't go quiet.** A parse failure still notifies with the link. A PDF failure still delivers. A Vikunja or Pi outage doesn't affect notifications, reports or assignments.
+4. **Degrade, don't go quiet.** A parse failure still notifies with the link. A PDF failure still delivers. A Telegram or FCM outage doesn't affect the other channel or the panel.
 5. **Restart is always safe.** State is in Postgres; deliveries are idempotent or at-least-once with dedup by external ID.
 6. **Bounded retries with backoff**, then an admin alert.
 7. **Config errors fail at deploy** (`ats check`), not mid-event.
@@ -427,7 +416,7 @@ Runs next to Vikunja on the Pi or a laptop. Talks to the api over outbound HTTPS
 | Parse quality | Per task | `partial` / `failed` |
 | Delivery stuck | Outbox | A notification exceeds max attempts |
 | Tick alive | Dead-man check pinged by `/tick` | Reminders, escalations, retries stopped |
-| Relay / Pi alive | Separate dead-man check | No ping |
+| Server up | Dead-man check pinged by `/tick`, plus a Cloud Run uptime check on `/healthz` | Panel or API down |
 | Reachability | App health reports, `/start` status | Before the event: who is red or not onboarded |
 
 The dead-man service is outside GCP on purpose: a monitor cannot run on the thing it monitors.
@@ -508,43 +497,37 @@ permissions:                         # defaults from §4; override per gincana
 
 CLI:
 
-- `ats poll` — one scheduled execution. `ats serve` — the api. `ats relay` — LAN relay.
+- `ats poll` — one scheduled execution. `ats serve` — web panel, API, webhook, tick.
 - `ats migrate` — apply DB migrations.
 - `ats check` — validate config, reach every chat with a test message, scrape the live site once without delivering, report discovery and parse results.
 - `ats replay <fixture>` — run discovery and parsing against saved HTML.
 - `ats invite --role … [--setor …]` — create invite codes.
-- `ats relay bootstrap`, `ats relay restore <backup>`.
 
 ## 11. Deployment
 
 ### Cloud (GCP)
 
-- Artifact Registry (one image), Cloud Run Job (`poll`), Cloud Run service (`serve`, min instances 0), three Cloud Scheduler jobs (main, safety net, tick), Cloud SQL Postgres, one Cloud Storage bucket, Secret Manager, service accounts per component.
+- Artifact Registry (one image), Cloud Run Job (`poll`), Cloud Run service (`serve`, min instances 0, raised to 1 by `up --event`), three Cloud Scheduler jobs (main, safety net, tick), Cloud SQL Postgres, one Cloud Storage bucket, Secret Manager, service accounts per component.
 - Infra as code (Terraform or one script): `up` a few weeks before (create Cloud SQL, deploy); `up --event` the day before (dedicated-core Cloud SQL, deny-maintenance period, schedulers enabled for the window); `down` after (export archive and database, delete Cloud SQL).
 - Cost to verify before committing: Cloud SQL smallest instance per hour while running; Cloud Run, Scheduler (3 jobs) and Storage free tiers.
 
-### LAN
+### Local / fallback
 
-- Raspberry Pi Zero 2W minimum; Pi 4/5 or any Linux laptop the same way.
-- Plain binaries + systemd (`Restart=always`, watchdog); no Docker on a 512 MB board.
-- Fixed LAN address or mDNS name for Fechamento's browsers.
-- Measure Vikunja + relay memory on the real board; good SD card; power bank or UPS HAT; USB ethernet if venue Wi-Fi is bad.
-- **Fallback:** any laptop runs `ats relay restore <latest backup>` and takes over.
+- `ats serve` and `ats poll` run anywhere with Postgres (development uses Postgres in a container). In an emergency, a laptop restored from the latest `pg_dump` can run the whole thing.
 
 ## 12. Repository layout
 
 Greenfield, on the orphan branch `main`. The 2025 code stays on `master` (tag it `v2025`).
 
 ```
-cmd/ats/            single binary: poll, serve, relay, admin commands
+cmd/ats/            single binary: poll, serve, admin commands
 internal/source/    Source interface; blackout/
 internal/parse/     HTML (now), PDF / OCR (later)
 internal/db/        Postgres schema, migrations, queries
 internal/domain/    tasks, lotes, fichas, entregas, statuses, reports, roles, avisos, placar
-internal/api/       HTTP handlers: Telegram webhook, app, relay, tick
+internal/web/       panel: handlers, templates, static assets (htmx, SortableJS)
+internal/api/       JSON API for the app, Telegram webhook, tick
 internal/notify/    outbox, Telegram, FCM
-internal/vikunja/   API client
-internal/relay/
 internal/archive/   Cloud Storage
 android/            Kotlin app (Gradle project)
 config/             one YAML per gincana
@@ -562,12 +545,12 @@ None right now. New ones go here as they come up.
 | Date | Decision |
 | --- | --- |
 | 2026-12-12 | Greenfield rewrite on orphan branch `main`. Uptime and simple operation over performance. |
-| 2026-12-12 | Vikunja stays as Fechamento's board (visual, intuitive), self-hosted on the HQ LAN. 2025's problems were hosting and scraper reliability. |
+| 2026-12-12 | ~~Vikunja stays as Fechamento's board, self-hosted on the HQ LAN.~~ Superseded below. |
 | 2026-12-12 | Notifications: sideloaded Android app + Telegram (iOS and fallback). |
 | 2026-12-12 | Scrape on the 5-minute posting cadence at +1 min, with burst and safety net. |
 | 2026-12-12 | Parsing designed for HTML/PDF/images, **only HTML implemented** until the 2027 organizadora and format are known. |
 | 2026-12-12 | Categorias map to configurable setores; a task keeps its categoria. |
-| 2026-12-12 | Placar as a long-lived Vikunja card updated on demand (Vikunja has no score field), plus `/placar` and an app screen. |
+| 2026-12-12 | ~~Placar as a long-lived Vikunja card.~~ Superseded: Placar page in the panel, plus `/placar` and an app screen. |
 | 2026-12-12 | Proper network-reachable database (Postgres). |
 | 2026-12-12 | Placeholder gincana window: Saturday 2027-04-10, 08:00–16:00. |
 | 2026-12-12 | Setores report status/scores; Fechamento is notified of every change and confirms outcomes. |
@@ -588,12 +571,13 @@ None right now. New ones go here as they come up.
 | 2026-12-12 | Mesa has Líder de Setor permissions for Rua, nothing more or less. |
 | 2026-12-12 | Fechamento de Setor has the same permissions as Líder de Setor; both (and Mesa) can request deliveries. |
 | 2026-12-12 | "Pronta para entrega" replaced by **Entregue à Fechamento** (Lote only): set by the setor, receipt confirmed by Fechamento. Fora de Lote readiness = a delivery request. |
+| 2026-12-12 | **Drop Vikunja; own stack.** Fechamento's needs (deliveries, lotes, scores, confirmations, avisos) don't fit a generic task manager, and a fork would mean deep changes to a large codebase. One server-rendered web panel (Go templates + htmx + SSE + SortableJS) served by `ats serve` in the cloud. No Pi, no relay. |
 | 2026-12-12 | Outcomes (Entregue / Pontuada / Não pontuada): Fora de Lote set by the setor or Líder Geral, Lote by Fechamento or Líder Geral. Anything not set by Fechamento needs its confirmation. |
 
 ## 15. Phases
 
 **Phase 0: housekeeping** (before any code)
-- Revoke the old Telegram bot token and change the Vikunja password; both are in `master`'s history.
+- Revoke the old Telegram bot token and change the old Vikunja password; both are in `master`'s history.
 - Remove the README link to the 2015 sheet on `master`, and lock down the sheet and its hidden personal-data tab.
 - Tag `master` as `v2025`; make `main` the default branch once it has code.
 
@@ -607,10 +591,10 @@ None right now. New ones go here as they come up.
 - `ats serve`: Telegram webhook, invites and roles, status changes, reports and confirmations, delivery requests and assignment, reminders and escalations, lotes with packing checklist and Ficha de Lote draft, avisos, `/placar`.
 
 **Phase 3 (two independent tracks, either order)**
-- 3a, Fechamento board: relay, `bootstrap`, Vikunja ↔ api sync, Placar card; measured on a Pi Zero 2W.
+- 3a, web panel: Quadro, Tarefa, A confirmar, Entregas, Lotes and Ficha, Placar, Avisos, Admin.
 - 3b, Android app: FCM in poller and api; onboarding/health and the role screens (§7.7); self-update; developer account set up.
 
 **Phase 4: extras**
 - PDF/OCR parsing if the 2027 organizadora needs it; optional LLM summaries; anything the rehearsal shows we're missing.
 
-**Before each gincana:** `up`, `ats check`, `ats relay bootstrap`, invites sent and redeemed, everyone all-green on the app's health screen, a rehearsal against Wayback captures, then enable the schedulers for the window.
+**Before each gincana:** `up`, `ats check`, invites sent and redeemed, everyone all-green on the app's health screen, a rehearsal against Wayback captures, then enable the schedulers for the window.
