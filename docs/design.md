@@ -598,3 +598,28 @@ None right now. New ones go here as they come up.
 - PDF/OCR parsing if the 2027 organizadora needs it; optional LLM summaries; anything the rehearsal shows we're missing.
 
 **Before each gincana:** `up`, `ats check`, invites sent and redeemed, everyone all-green on the app's health screen, a rehearsal against Wayback captures, then enable the schedulers for the window.
+
+## 16. Implementation status (2026-12-12)
+
+Built and tested (Go, ~91% statement coverage across `internal/`, race detector clean, tests against a real Postgres):
+
+- Config with strict validation; domain rules (§4, §5.5) as pure functions.
+- Blackout source: per-categoria listing with `todos` cross-check, ISO-8859-1, footer parsed by label, embedded images; fixtures and a fake site in tests.
+- Poller: lock, burst, record, fetch with retries, parse, archive, degraded "unreadable" notifications, details follow-up, unmapped categoria / partial parse / empty list / fetch exhaustion alerts, heartbeat.
+- Outbox with leases, backoff, `retry_after`, dead letters with admin alert, threaded replies per task.
+- People, roles, invites, one-time login links, sessions; status changes, reports, confirmations (panel and Telegram buttons), conteúdo, subsetor, setor moves, live categoria remap.
+- Lotes: time/place from Líderes Gerais, Líder Geral and responsável, packing checklist, Ficha de Lote print view with warnings, ficha state and change alerts, lote delivery.
+- Entregas: requests, assignment with eligibility (Líder de Rua rule) and conflict warnings, líder actions from the panel or Telegram buttons, availability, cancel; outcome reported on delivery.
+- Avisos with Ciente (panel and Telegram), placar (panel and `/placar`), reminders on `/tick` (lote closing, lote without time, delivery without líder).
+- Web panel with live updates; Telegram bot (`/start`, `/painel`, `/placar`, buttons); `ats` CLI; Dockerfile; GCP deploy script.
+
+Not built yet:
+
+- **Android app** (§7.7): no Android SDK on the build machine. FCM sending is not wired either.
+- **PDF snapshots** via headless Chrome: interface spot left in the pipeline; Chrome wasn't available to verify an implementation.
+- **PDF/OCR parsing** (§7.3): by decision, only when the 2027 organizadora needs it.
+- **Task deadlines**: Blackout's delivery text is free-form, so per-task internal-deadline reminders (§5.7) need deadline parsing first. Lote reminders work.
+- **Signed-ficha photo upload** (§5.4).
+- **Task images in Telegram** (sendPhoto): images are archived and linked, not attached.
+- **Device health reporting** (app).
+- `deploy/gcp.sh` has not been run against a real project.
