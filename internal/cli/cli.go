@@ -50,11 +50,18 @@ Usage:
   ats poll     [-config file] [-dry-run]           one scheduled poller run
   ats check    [-config file] [-db] [-live] [-send-test]
                                                    validate config; optionally database, live site, Telegram chats
+  ats serve    [-config file] [-addr :8080] [-set-webhook]
+                                                   web panel, Telegram webhook, /tick
+  ats invite   [-config file] -name "Ana" -role fechamento [-role lider_setor:artistica] [-ttl 168h]
+                                                   add a person and print their invite links
+  ats people   [-config file]                      list people and roles
   ats replay   file.html                           parse a saved task list or task page and print the result
   ats version
 
 Environment: ATS_CONFIG, ATS_DATABASE_URL, ATS_TELEGRAM_TOKEN, ATS_ARCHIVE_DIR,
-ATS_HEARTBEAT_URL, ATS_LOG_FORMAT (json|text).
+ATS_HEARTBEAT_URL, ATS_LOG_FORMAT (json|text), ATS_PUBLIC_URL,
+ATS_TELEGRAM_WEBHOOK_SECRET, ATS_TELEGRAM_BOT, ATS_TICK_SECRET,
+ATS_TICK_HEARTBEAT_URL, PORT.
 `
 
 // Run executes the command line and returns the process exit code.
@@ -72,6 +79,12 @@ func Run(ctx context.Context, args []string, env Env, stdout, stderr io.Writer) 
 		err = runPoll(ctx, rest, env, stdout, stderr)
 	case "check":
 		err = runCheck(ctx, rest, env, stdout, stderr)
+	case "serve":
+		err = runServe(ctx, rest, env, stdout, stderr)
+	case "invite":
+		err = runInvite(ctx, rest, env, stdout, stderr)
+	case "people":
+		err = runPeople(ctx, rest, env, stdout, stderr)
 	case "replay":
 		err = runReplay(rest, stdout, stderr)
 	case "version":

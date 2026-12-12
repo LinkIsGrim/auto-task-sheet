@@ -172,3 +172,31 @@ func (s *Store) MoveOpenTasks(ctx context.Context, gincanaID, categoriaID, setor
 		WHERE gincana_id = $1 AND categoria_id = $2 AND NOT (status = ANY($5))`, gincanaID, categoriaID, setor, subsetor, finished, now)
 	return int(tag.RowsAffected()), err
 }
+
+// PlacarRow is one line of the scoreboard.
+type PlacarRow struct {
+	Setor     string
+	SetorName string
+	Obtained  int // confirmed points
+	Max       int // max points of scored tasks
+	Scored    int // tasks with a final score
+	Waiting   int // delivered, score not known yet
+}
+
+// Placar sums confirmed scores per setor, like the 2015 sheet's Pontuação tab.
+func (s *Store) Placar(ctx context.Context, gincanaID string) ([]PlacarRow, error) {
+	rows, err := s.Pool.Query(ctx, `SELECT s.id, s.name,
+			coalesce(sum(t.points) FILTER (WHERE t.status = 'pontuada'), 0),
+			coalesce(sum(t.max_points) FILTER (WHERE t.status IN ('pontuada', 'nao_pont')), 0),
+			count(t.id) FILTER (WHERE t.status IN ('pontuada', 'nao_pont')),
+			count(t.id) FILTER (WHERE t.status = 'entregue')
+		FROM setor s LEFT JOIN task t ON t.gincana_id = s.gincana_id AND t.setor_id = s.id
+		WHERE s.gincana_id = $1 GROUP BY s.id, s.name ORDER BY s.name`, gincanaID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (PlacarRow, error) {
+		var p PlacarRow
+		return p, r.Scan(&p.Setor, &p.SetorName, &p.Obtained, &p.Max, &p.Scored, &p.Waiting)
+	})
+}
