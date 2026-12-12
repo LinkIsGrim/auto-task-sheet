@@ -486,7 +486,7 @@ func (s *Server) categorias(w http.ResponseWriter, r *http.Request, p db.Person)
 		st := s.App.Cfg.Setores[id]
 		d.Choices = append(d.Choices, setorOpt{id, st.Name})
 		for _, sub := range st.Subsetores {
-			d.Choices = append(d.Choices, setorOpt{id + "/" + sub, st.Name + " · " + sub})
+			d.Choices = append(d.Choices, setorOpt{id + "/" + sub, st.Name + " · " + s.App.Cfg.SubsetorName(id, sub)})
 		}
 	}
 	s.render(w, r, "categorias.html", http.StatusOK, s.newPage(r, p, "Categorias", d))

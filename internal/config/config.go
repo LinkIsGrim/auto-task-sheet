@@ -92,6 +92,8 @@ type Setor struct {
 	Color        string   `yaml:"color"`
 	TelegramChat int64    `yaml:"telegram_chat"`
 	Subsetores   []string `yaml:"subsetores"`
+	// SubsetorNames are display names for subsetores (id → name); optional.
+	SubsetorNames map[string]string `yaml:"subsetor_names"`
 }
 
 // Source configures the organizadora's website.
@@ -286,6 +288,11 @@ func (c *Config) Validate() error {
 			}
 			seen[sub] = true
 		}
+		for sub := range s.SubsetorNames {
+			if !seen[sub] {
+				add("setores.%s.subsetor_names: %q is not one of its subsetores", id, sub)
+			}
+		}
 	}
 
 	// source
@@ -426,6 +433,14 @@ func (c *Config) Permission(role string) PermissionDef {
 		base.Setor = p.Setor
 	}
 	return base
+}
+
+// SubsetorName returns a subsetor's display name ("" for no subsetor).
+func (c *Config) SubsetorName(setor, id string) string {
+	if n, ok := c.Setores[setor].SubsetorNames[id]; ok && n != "" {
+		return n
+	}
+	return id
 }
 
 // SetorFor returns the setor that handles a categoria ID, and whether the

@@ -100,14 +100,18 @@ func runServe(ctx context.Context, args []string, env Env, stdout, stderr io.Wri
 		extra["POST /tick"] = &tick.Handler{Secret: secret, Dispatcher: disp, Heartbeat: heartbeat.New(env(EnvTickHeartbeat)), Log: log}
 	}
 
-	hub := &web.Hub{Pool: store.Pool, GincanaID: c.Gincana.ID, Log: log}
-	go hub.Run(ctx)
-	ws := &web.Server{App: a, Hub: hub, Log: log, SecureCookie: strings.HasPrefix(publicURL, "https://"), Extra: extra}
-
 	ln, err := net.Listen("tcp", *addr)
 	if err != nil {
 		return err
 	}
+	// The hub lives exactly as long as this function: it must not outlive
+	// serve (and keep logging) on any return path.
+	hubCtx, stopHub := context.WithCancel(ctx)
+	hub := &web.Hub{Pool: store.Pool, GincanaID: c.Gincana.ID, Log: log}
+	hubDone := make(chan struct{})
+	go func() { hub.Run(hubCtx); close(hubDone) }()
+	defer func() { stopHub(); <-hubDone }()
+	ws := &web.Server{App: a, Hub: hub, Log: log, SecureCookie: strings.HasPrefix(publicURL, "https://"), Extra: extra}
 	srv := &http.Server{
 		Handler:           ws.Handler(),
 		ReadHeaderTimeout: 10 * time.Second,

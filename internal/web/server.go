@@ -259,6 +259,7 @@ func (s *Server) funcs() template.FuncMap {
 		},
 		"isReport":   func(d domain.Decision) bool { return d == domain.Report },
 		"subsetores": func(setor string) []string { return s.App.Cfg.Setores[setor].Subsetores },
+		"subName":    s.App.Cfg.SubsetorName,
 		"setorName":  func(id string) string { return s.App.Cfg.Setores[id].Name },
 		"json": func(v any) string {
 			b, _ := json.Marshal(v)

@@ -105,6 +105,16 @@ func TestPermissionResolvesSameAs(t *testing.T) {
 	}
 }
 
+func TestSubsetorName(t *testing.T) {
+	c, err := Load(examplePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.SubsetorName("artistica", "construcao") != "Construção" || c.SubsetorName("charada", "x") != "x" || c.SubsetorName("rua", "") != "" {
+		t.Error("subsetor names")
+	}
+}
+
 func TestStatusLookup(t *testing.T) {
 	c, err := Load(examplePath)
 	if err != nil {
@@ -144,6 +154,7 @@ func TestValidationErrors(t *testing.T) {
 		{"source kind", "kind: blackout", "kind: esparta", `"esparta" is not supported`},
 		{"bad color", `color: "e8590c"`, `color: "orange"`, "must be 6 hex digits"},
 		{"bad setor id", "  charada:   {", "  Charada:   {", `setor id "Charada"`},
+		{"name for unknown subsetor", `danca: "Dança"`, `teatro: "Teatro"`, `subsetor_names: "teatro"`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

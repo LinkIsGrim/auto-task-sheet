@@ -8,7 +8,7 @@
   <p><a href="/quadro">← Quadro</a></p>
   <h1><span class="num">{{.Card.NumberLabel}}</span> {{.Card.Title}}</h1>
   <p class="meta" style="--setor: #{{.Card.SetorColor}}"><span class="dot"></span>
-    {{.Card.SetorName}}{{if .Card.Subsetor}} · {{.Card.Subsetor}}{{end}}
+    {{.Card.SetorName}}{{if .Card.Subsetor}} · {{subName .Card.Setor .Card.Subsetor}}{{end}}
     {{if .Card.CategoriaName}} · {{.Card.CategoriaName}}{{else}} · categoria não mapeada{{end}}
     · {{if .Card.Lote}}Lote {{.Card.Lote}}{{else}}Fora de Lote{{end}}
     · revisão {{.Task.Revision}}{{if .Task.PostedAt}} · postada {{time .Task.PostedAt}}{{end}}
@@ -50,7 +50,7 @@
     {{if .CanSubsetor}}
     <form hx-post="/tarefas/{{.Card.ID}}/subsetor" hx-target="#task" hx-swap="outerHTML" method="post" action="/tarefas/{{.Card.ID}}/subsetor">
       <label>Subsetor <select name="subsetor"><option value="">—</option>
-        {{range subsetores .Card.Setor}}<option{{if eq . $.Data.Card.Subsetor}} selected{{end}}>{{.}}</option>{{end}}
+        {{range subsetores .Card.Setor}}<option value="{{.}}"{{if eq . $.Data.Card.Subsetor}} selected{{end}}>{{subName $.Data.Card.Setor .}}</option>{{end}}
       </select></label><button>Salvar</button>
     </form>
     {{end}}

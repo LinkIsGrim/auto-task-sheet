@@ -10,11 +10,14 @@ gincana:
   window: { start: 2027-04-10T08:00, end: 2027-04-10T16:00 } # placeholder: 2nd Saturday of April 2027
 
 setores:
-  artistica: { name: "Artística", color: "e8590c", telegram_chat: 0, subsetores: [danca, construcao, midias] }
+  artistica: { name: "Artística", color: "e8590c", telegram_chat: 0, subsetores: [danca, construcao, midias],
+               subsetor_names: { danca: "Dança", construcao: "Construção", midias: "Mídias" } }
   charada:   { name: "Charada",   color: "7048e8", telegram_chat: 0 }
-  diversas:  { name: "Diversas",  color: "1c7ed6", telegram_chat: 0, subsetores: [documentos, objetos] }
+  diversas:  { name: "Diversas",  color: "1c7ed6", telegram_chat: 0, subsetores: [documentos, objetos],
+               subsetor_names: { documentos: "Documentos", objetos: "Objetos" } }
   esportiva: { name: "Esportiva", color: "2f9e44", telegram_chat: 0 }
-  rua:       { name: "Rua",       color: "c2255c", telegram_chat: 0, subsetores: [massa, pontos, mesa] }
+  rua:       { name: "Rua",       color: "c2255c", telegram_chat: 0, subsetores: [massa, pontos, mesa],
+               subsetor_names: { massa: "Massa", pontos: "Pontos", mesa: "Mesa" } }
 
 source:
   kind: blackout

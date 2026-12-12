@@ -316,6 +316,7 @@ func (p *Poller) notifyTask(ctx context.Context, pf db.PendingFetch, kind notify
 		p.Log.Error("load task for notification", "task", pf.TaskID, "err", err)
 		return
 	}
+	t.Subsetor = p.Cfg.SubsetorName(t.Setor, t.Subsetor)
 	text := notify.TaskMessage(t, kind, p.Cfg.Location)
 	payload, _ := json.Marshal(notify.Message{Text: text, ReplyToTask: kind != notify.KindNew})
 	var items []db.OutboxItem

@@ -4,7 +4,7 @@
 <table class="cats">
   <tr><th>Categoria</th><th>Setor atual</th><th>Mudar para</th></tr>
   {{range .Data.Rows}}
-  <tr><td>{{.Name}}</td><td>{{.SetorName}}{{if .Subsetor}} · {{.Subsetor}}{{end}}</td>
+  <tr><td>{{.Name}}</td><td>{{.SetorName}}{{if .Subsetor}} · {{subName .Setor .Subsetor}}{{end}}</td>
     <td><form method="post" action="/admin/categorias/{{.ID}}" class="row">
       <select name="destino">{{$cur := .}}{{range $.Data.Choices}}<option value="{{.ID}}"{{if or (eq .ID $cur.Setor) (eq .ID (printf "%s/%s" $cur.Setor $cur.Subsetor))}}{{if eq .ID (printf "%s/%s" $cur.Setor $cur.Subsetor)}} selected{{else if not $cur.Subsetor}} selected{{end}}{{end}}>{{.Name}}</option>{{end}}</select>
       <label class="check"><input type="checkbox" name="mover" value="1"> mover abertas</label>

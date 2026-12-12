@@ -21,7 +21,7 @@
       {{if eq .ParseStatus "partial" "failed"}}<span class="tag warn" title="Leitura incompleta">!</span>{{end}}
     </div>
     <div class="title">{{.Title}}</div>
-    <div class="meta">{{.SetorName}}{{if .Subsetor}} · {{.Subsetor}}{{end}}{{if .CategoriaName}} · {{.CategoriaName}}{{end}}</div>
+    <div class="meta">{{.SetorName}}{{if .Subsetor}} · {{subName .Setor .Subsetor}}{{end}}{{if .CategoriaName}} · {{.CategoriaName}}{{end}}</div>
     {{if .MaxPoints}}<div class="meta">{{if .Points}}{{deref .Points}} / {{end}}{{deref .MaxPoints}} pts</div>{{end}}
     {{if .HasPending}}<div class="pending-note">⏳ {{.PendingBy}}: {{statusName .PendingTo}}{{if .PendingPoints}} ({{deref .PendingPoints}}){{end}}</div>{{end}}
   </a>
